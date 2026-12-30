@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-navy: #111827;
+  --color-canvas: #f8fafc;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-ink: #111827;
+  --color-muted: #64748b;
+
+  /* Status: the base color marks dots, -ink is readable as text on -soft. */
+  --color-todo: #f59e0b;
+  --color-todo-soft: #fffbeb;
+  --color-todo-ink: #92400e;
+  --color-progress: #3b82f6;
+  --color-progress-soft: #eff6ff;
+  --color-progress-ink: #1d4ed8;
+  --color-done: #10b981;
+  --color-done-soft: #ecfdf5;
+  --color-done-ink: #047857;
+  --color-danger: #ef4444;
+  --color-danger-soft: #fef2f2;
+  --color-danger-ink: #b91c1c;
+
+  /* Controls 6px, panels 8px, dialogs 10px */
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-dialog: 10px;
+
+  --shadow-overlay: 0 12px 32px -8px rgb(17 24 39 / 0.22);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-sm text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background: rgb(17 24 39 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
