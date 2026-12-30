@@ -1,3 +1,7 @@
+"use client";
+
+import { motion } from "motion/react";
+
 type Props = { done: number; total: number; size: number; strokeWidth: number };
 
 /** Share of finished tasks. The arc moves when a task is finished; the text next to it says the same. */
@@ -9,12 +13,14 @@ export function ProgressRing({ done, total, size, strokeWidth }: Props) {
   return (
     <svg width={size} height={size} className="shrink-0 -rotate-90" aria-hidden>
       <circle {...circle} className="stroke-current opacity-15" />
-      <circle
+      <motion.circle
         {...circle}
         strokeLinecap="round"
         strokeDasharray={length}
-        strokeDashoffset={length * (1 - share)}
-        className={`stroke-sun transition-[stroke-dashoffset] duration-700 ease-out-quint ${share === 0 ? "opacity-0" : ""}`}
+        initial={{ strokeDashoffset: length }}
+        animate={{ strokeDashoffset: length * (1 - share) }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className={`stroke-sun ${share === 0 ? "opacity-0" : ""}`}
       />
     </svg>
   );

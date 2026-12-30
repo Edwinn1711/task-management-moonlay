@@ -77,14 +77,14 @@ def count_tasks_by_status(session: Session) -> dict[TaskStatus, int]:
     return {status: counts.get(status, 0) for status in TaskStatus}
 
 
-def count_tasks_by_assignee(session: Session) -> Sequence[tuple[str, int, int]]:
-    """Name, unfinished tasks and finished tasks of every user, busiest first."""
-    is_done = Task.status == TaskStatus.DONE
-    unfinished = func.count(Task.id).filter(~is_done)
-    finished = func.count(Task.id).filter(is_done)
+def count_tasks_by_assignee(session: Session) -> Sequence[tuple[User, int, int, int]]:
+    """Every user with their todo, in progress and done tasks, busiest first."""
+    todo, in_progress, done = (
+        func.count(Task.id).filter(Task.status == status) for status in TaskStatus
+    )
     return session.execute(
-        select(User.name, unfinished, finished)
+        select(User, todo, in_progress, done)
         .outerjoin(Task, Task.assignee_id == User.id)
         .group_by(User.id)
-        .order_by(unfinished.desc(), User.name)
+        .order_by((todo + in_progress).desc(), User.name, User.id)
     ).all()

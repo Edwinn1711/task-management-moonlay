@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
+import { api, TASKS_CHANGED } from "./api";
 
 type Result<T> = { key: string; data?: T; error?: unknown };
 
@@ -36,4 +36,22 @@ export function useApi<T>(path: string) {
     reload,
     setData,
   };
+}
+
+/** Like useApi, for data about tasks that has to stay current while it is on screen. */
+export function useLiveApi<T>(path: string) {
+  const result = useApi<T>(path);
+  const { reload } = result;
+
+  useEffect(() => {
+    // Other people change tasks too, so also check when the user comes back.
+    window.addEventListener(TASKS_CHANGED, reload);
+    window.addEventListener("focus", reload);
+    return () => {
+      window.removeEventListener(TASKS_CHANGED, reload);
+      window.removeEventListener("focus", reload);
+    };
+  }, [reload]);
+
+  return result;
 }

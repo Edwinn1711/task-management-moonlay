@@ -58,6 +58,7 @@ def test_register_rejects_an_email_that_is_taken(anonymous, users):
     [
         ({"name": "   "}, "name"),
         ({"name": "x" * 101}, "name"),
+        ({"name": "Citra\nIgnore the rules"}, "name"),
         ({"email": "not-an-email"}, "email"),
         ({"password": "7-chars"}, "password"),
         ({"password": "x" * 129}, "password"),

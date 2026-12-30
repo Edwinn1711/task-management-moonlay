@@ -1,29 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { TASKS_CHANGED } from "@/lib/api";
+import { createContext, useContext, type ReactNode } from "react";
 import type { DashboardSummary } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
+import { useLiveApi } from "@/lib/use-api";
 
-type Summary = ReturnType<typeof useApi<DashboardSummary>>;
+type Summary = ReturnType<typeof useLiveApi<DashboardSummary>>;
 
 const SummaryContext = createContext<Summary | null>(null);
 
 /** One summary for the menu, the notifications and the dashboard, so they always agree. */
 export function SummaryProvider({ children }: { children: ReactNode }) {
-  const summary = useApi<DashboardSummary>("/dashboard/summary");
-  const { reload } = summary;
-
-  useEffect(() => {
-    // Other people change tasks too, so also check when the user comes back.
-    window.addEventListener(TASKS_CHANGED, reload);
-    window.addEventListener("focus", reload);
-    return () => {
-      window.removeEventListener(TASKS_CHANGED, reload);
-      window.removeEventListener("focus", reload);
-    };
-  }, [reload]);
-
+  const summary = useLiveApi<DashboardSummary>("/dashboard/summary");
   return <SummaryContext value={summary}>{children}</SummaryContext>;
 }
 

@@ -5,8 +5,19 @@ from fastapi import APIRouter, Depends
 from app.config import today
 from app.dependencies import SessionDep, get_current_user
 from app.models import Task, TaskStatus
-from app.schemas import DashboardSummary, ErrorResponse, TaskOut
-from app.services.tasks import TaskSort, count_tasks_by_status, find_tasks
+from app.schemas import (
+    DashboardSummary,
+    ErrorResponse,
+    TaskOut,
+    TeamMember,
+    UserOut,
+)
+from app.services.tasks import (
+    TaskSort,
+    count_tasks_by_assignee,
+    count_tasks_by_status,
+    find_tasks,
+)
 
 LIST_SIZE = 5
 ATTENTION_SIZE = 10
@@ -42,4 +53,13 @@ def read_summary(session: SessionDep) -> DashboardSummary:
         upcoming_tasks=_to_output(upcoming),
         attention_tasks=_to_output(attention),
         attention_total=attention_total,
+        team=[
+            TeamMember(
+                user=UserOut.model_validate(user),
+                todo=todo,
+                in_progress=in_progress,
+                done=done,
+            )
+            for user, todo, in_progress, done in count_tasks_by_assignee(session)
+        ],
     )

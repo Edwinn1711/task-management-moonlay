@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -57,6 +58,12 @@ def list_tasks(
     ] = None,
     status: TaskStatus | None = None,
     assignee_id: uuid.UUID | None = None,
+    due_from: Annotated[
+        date | None, Query(description="Earliest deadline, inclusive")
+    ] = None,
+    due_to: Annotated[
+        date | None, Query(description="Latest deadline, inclusive")
+    ] = None,
     sort: TaskSort = TaskSort.DEADLINE_ASC,
     page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 10,
@@ -66,6 +73,8 @@ def list_tasks(
         search=search,
         status=status,
         assignee_id=assignee_id,
+        due_from=due_from,
+        due_to=due_to,
         sort=sort,
         page=page,
         page_size=page_size,

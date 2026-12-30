@@ -39,6 +39,8 @@ export type TaskPage = {
   page_size: number;
 };
 
+export type TeamMember = { user: User; todo: number; in_progress: number; done: number };
+
 export type DashboardSummary = {
   total: number;
   todo: number;
@@ -49,6 +51,8 @@ export type DashboardSummary = {
   /** Unfinished tasks that are overdue or due today */
   attention_tasks: Task[];
   attention_total: number;
+  /** Everyone, most unfinished tasks first */
+  team: TeamMember[];
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };

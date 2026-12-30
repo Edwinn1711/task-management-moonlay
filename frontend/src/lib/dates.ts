@@ -17,6 +17,12 @@ const weekdayAndDate = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
 });
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+const monthAndDay = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const hour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", timeZone: TIME_ZONE });
 // The en-CA locale formats dates as YYYY-MM-DD.
 const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 
@@ -28,6 +34,16 @@ export function todayIso(): string {
 /** The date a number of days after another, both YYYY-MM-DD. */
 export function addDays(date: string, days: number): string {
   return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** The Monday of the week that a date is in. */
+export function mondayOf(date: string): string {
+  return addDays(date, -((new Date(date).getUTCDay() + 6) % 7));
+}
+
+/** "2026-12-30" becomes "Dec 30". */
+export function formatMonthDay(date: string): string {
+  return monthAndDay.format(new Date(date));
 }
 
 /** "2026-12-30" becomes "Wed". */
@@ -57,4 +73,11 @@ export function formatDateTime(timestamp: string): string {
 /** For example "Wednesday, December 30". */
 export function formatToday(): string {
   return weekdayAndDate.format(new Date());
+}
+
+/** The greeting that fits the time of day. */
+export function greeting(): string {
+  const now = Number(hour.format(new Date()));
+  if (now < 4 || now >= 18) return "Good evening";
+  return now < 12 ? "Good morning" : "Good afternoon";
 }

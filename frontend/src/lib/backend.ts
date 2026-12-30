@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import type { User } from "./types";
 
 export const TOKEN_COOKIE = "taskflow_token";
@@ -24,11 +25,14 @@ export function backendUnavailable() {
   );
 }
 
-/** The signed-in user, or null when the token is missing or no longer valid. */
-export async function getCurrentUser(): Promise<User | null> {
+/**
+ * The signed-in user, or null when the token is missing or no longer valid.
+ * Asked once per request, however many layouts and pages need it.
+ */
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   if (!(await cookies()).has(TOKEN_COOKIE)) return null;
   const response = await backendFetch("/auth/me");
   if (response.status === 401) return null;
   if (!response.ok) throw new Error(`Backend returned ${response.status}`);
   return response.json();
-}
+});

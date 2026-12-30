@@ -172,3 +172,16 @@ def test_invalid_query_is_422(client, params):
 def test_overdue(make_task, days, status, overdue):
     task = make_task(deadline=str(today() + timedelta(days=days)), status=status)
     assert task["is_overdue"] is overdue
+
+
+def test_filter_by_deadline_includes_both_ends(client, make_task):
+    for day in ("2027-01-03", "2027-01-04", "2027-01-10", "2027-01-11"):
+        make_task(title=day, deadline=day)
+
+    def due(**params) -> list[str]:
+        response = client.get("/api/tasks", params=params)
+        return [task["title"] for task in response.json()["items"]]
+
+    assert due(due_from="2027-01-04", due_to="2027-01-10") == ["2027-01-04", "2027-01-10"]
+    assert due(due_from="2027-01-11") == ["2027-01-11"]
+    assert client.get("/api/tasks", params={"due_to": "soon"}).status_code == 422

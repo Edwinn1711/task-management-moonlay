@@ -17,7 +17,12 @@ def titles(tasks: list[dict]) -> list[str]:
     return [task["title"] for task in tasks]
 
 
-def test_empty_database(client):
+def person(key: str, users: dict[str, str]) -> dict[str, str]:
+    names = {"ani": "Ani Wijaya", "budi": "Budi Santoso"}
+    return {"id": users[key], "name": names[key], "email": f"{key}@example.com"}
+
+
+def test_empty_database(client, users):
     assert read_summary(client) == {
         "total": 0,
         "todo": 0,
@@ -27,6 +32,10 @@ def test_empty_database(client):
         "upcoming_tasks": [],
         "attention_tasks": [],
         "attention_total": 0,
+        "team": [
+            {"user": person("ani", users), "todo": 0, "in_progress": 0, "done": 0},
+            {"user": person("budi", users), "todo": 0, "in_progress": 0, "done": 0},
+        ],
     }
 
 
@@ -64,3 +73,16 @@ def test_long_lists_are_cut_but_still_counted(client, make_task):
     assert titles(summary["recent_tasks"]) == ["10", "9", "8", "7", "6"]
     assert len(summary["attention_tasks"]) == 10
     assert summary["attention_total"] == 11
+
+
+def test_team_lists_the_busiest_person_first(client, make_task, users):
+    make_task(assignee_id=users["budi"], status="todo")
+    make_task(assignee_id=users["budi"], status="in_progress")
+    # Finished work does not make someone busy.
+    for status in ("in_progress", "done", "done"):
+        make_task(assignee_id=users["ani"], status=status)
+
+    assert read_summary(client)["team"] == [
+        {"user": person("budi", users), "todo": 1, "in_progress": 1, "done": 0},
+        {"user": person("ani", users), "todo": 0, "in_progress": 1, "done": 2},
+    ]

@@ -47,8 +47,17 @@ class LoginRequest(BaseModel):
     remember_me: bool = False
 
 
+def _reject_control_characters(value: str) -> str:
+    # Names are shown in lists and given to the AI assistant, so they stay on one line.
+    if not value.isprintable():
+        raise ValueError("Use only letters, numbers, spaces and punctuation")
+    return value
+
+
 class RegisterRequest(BaseModel):
-    name: Text = Field(min_length=1, max_length=100)
+    name: Annotated[Text, AfterValidator(_reject_control_characters)] = Field(
+        min_length=1, max_length=100
+    )
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
@@ -105,6 +114,13 @@ class TaskPage(BaseModel):
     page_size: int
 
 
+class TeamMember(BaseModel):
+    user: UserOut
+    todo: int
+    in_progress: int
+    done: int
+
+
 class DashboardSummary(BaseModel):
     total: int
     todo: int
@@ -119,6 +135,9 @@ class DashboardSummary(BaseModel):
     )
     attention_total: int = Field(
         description="Number of such tasks, also when the list is cut short"
+    )
+    team: list[TeamMember] = Field(
+        description="Tasks per person, most unfinished tasks first"
     )
 
 

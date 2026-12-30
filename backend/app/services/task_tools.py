@@ -105,8 +105,8 @@ def count_tasks(session: Session, _: CountTasks) -> dict[str, Any]:
         **counts,
         "overdue": due_until_today - due_today,
         "per_team_member": [
-            {"name": name, "not_done": unfinished, "done": finished}
-            for name, unfinished, finished in count_tasks_by_assignee(session)
+            {"name": user.name, "not_done": todo + in_progress, "done": done}
+            for user, todo, in_progress, done in count_tasks_by_assignee(session)
         ],
     }
 

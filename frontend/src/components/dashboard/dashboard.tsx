@@ -7,23 +7,25 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Message, Skeleton } from "@/components/ui/message";
 import { PageHeader } from "@/components/ui/page-header";
 import { errorMessage } from "@/lib/api";
+import { greeting } from "@/lib/dates";
 import type { DashboardSummary } from "@/lib/types";
-import { Progress } from "./progress";
 import { StatCards } from "./stat-cards";
 import { TaskSection } from "./task-section";
+import { TeamWorkload } from "./team-workload";
+import { WeekCalendar } from "./week-calendar";
 
 function LoadingDashboard() {
   return (
     <div aria-busy="true" className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, card) => (
-          <Skeleton key={card} className="h-16.5" />
-        ))}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Skeleton className="col-span-2 row-span-2 h-72 rounded-panel" />
+        <Skeleton className="col-span-2 h-34 rounded-panel" />
+        <Skeleton className="h-34 rounded-panel" />
+        <Skeleton className="h-34 rounded-panel" />
       </div>
-      <Skeleton className="h-18" />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-96" />
-        <Skeleton className="h-96" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Skeleton className="h-96 rounded-panel" />
+        <Skeleton className="h-96 rounded-panel" />
       </div>
     </div>
   );
@@ -33,8 +35,11 @@ function Overview({ summary }: { summary: DashboardSummary }) {
   return (
     <div className="space-y-4">
       <StatCards summary={summary} />
-      <Progress summary={summary} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <WeekCalendar />
+        <TeamWorkload team={summary.team} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
         <TaskSection
           title="Recent Tasks"
           tasks={summary.recent_tasks}
@@ -52,7 +57,7 @@ function Overview({ summary }: { summary: DashboardSummary }) {
   );
 }
 
-export function Dashboard() {
+export function Dashboard({ userName }: { userName: string }) {
   const { data, error, reload } = useSummary();
 
   function renderContent() {
@@ -86,8 +91,11 @@ export function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Here's your task overview today.">
-        <Link href="/tasks/new" className={buttonClass()}>
+      <PageHeader
+        title={`${greeting()}, ${userName.split(" ")[0]}`}
+        description="Here's your task overview today."
+      >
+        <Link href="/tasks/new" className={buttonClass("primary", "max-md:hidden")}>
           <Plus className="size-4" aria-hidden />
           New Task
         </Link>
