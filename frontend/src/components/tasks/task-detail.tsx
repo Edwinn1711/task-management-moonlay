@@ -3,7 +3,7 @@
 import { ArrowLeft, CloudOff, FileQuestion, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Message, Skeleton } from "@/components/ui/message";
@@ -11,49 +11,54 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/dates";
+import { lastList } from "@/lib/last-list";
 import type { Task, TaskInput } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
-import { Deadline } from "./deadline";
+import { DeadlinePanel } from "./deadline-panel";
 import { DeleteTaskDialog } from "./delete-task-dialog";
-import { StatusSelect } from "./status";
+import { StatusSteps, useStatusChange } from "./status";
 import { TaskForm } from "./task-form";
 
-function Property({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex min-h-7 items-center gap-3">
-      <dt className="w-24 shrink-0 text-muted">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
-  );
-}
-
 function TaskInformation({ task, onChanged }: { task: Task; onChanged: (task: Task) => void }) {
+  const { status, pending, change } = useStatusChange({ task, onChanged });
   return (
-    <div className="grid panel lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section className="p-5 sm:p-7">
-        <h2 className="text-xl leading-8 font-bold break-words">{task.title}</h2>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="panel min-w-0 p-5 sm:p-7">
+        <h2 className="text-2xl leading-8 font-bold tracking-tight wrap-anywhere">{task.title}</h2>
         <p
-          className={`mt-3 max-w-[70ch] leading-6 break-words whitespace-pre-wrap ${task.description ? "" : "text-muted"}`}
+          className={`mt-3 max-w-[70ch] text-base leading-7 wrap-anywhere whitespace-pre-wrap ${task.description ? "" : "text-muted"}`}
         >
           {task.description ?? "No description. Edit the task to add one."}
         </p>
+        <h3 className="mt-8 mb-2 font-semibold">Status</h3>
+        <StatusSteps status={status} pending={pending} onChange={change} />
       </section>
-      <dl className="space-y-3.5 border-t border-line p-5 sm:p-7 lg:border-t-0 lg:border-l">
-        <Property label="Status">
-          <StatusSelect task={task} onChanged={onChanged} />
-        </Property>
-        <Property label="Deadline">
-          <Deadline task={task} />
-        </Property>
-        <Property label="Assignee">
-          <span className="flex items-center gap-2">
-            <Avatar name={task.assignee.name} />
-            <span className="truncate">{task.assignee.name}</span>
-          </span>
-        </Property>
-        <Property label="Created">{formatDateTime(task.created_at)}</Property>
-        <Property label="Last updated">{formatDateTime(task.updated_at)}</Property>
-      </dl>
+      <div className="grid gap-4 sm:max-lg:grid-cols-2">
+        <DeadlinePanel task={{ ...task, status }} />
+        <section aria-label="More information" className="panel p-3">
+          <Link
+            href={`/tasks?assignee_id=${task.assignee.id}`}
+            className="flex items-center gap-3 rounded-control p-3 transition-colors hover:bg-canvas"
+          >
+            <Avatar name={task.assignee.name} size="md" />
+            <span className="min-w-0">
+              <span className="block text-[13px] text-muted">Assignee</span>
+              <span className="block truncate font-semibold">{task.assignee.name}</span>
+            </span>
+          </Link>
+          <dl className="mt-1 space-y-2 border-t border-line px-3 pt-4 pb-2 text-[13px]">
+            {[
+              { label: "Created", moment: task.created_at },
+              { label: "Last updated", moment: task.updated_at },
+            ].map(({ label, moment }) => (
+              <div key={label} className="flex justify-between gap-3">
+                <dt className="text-muted">{label}</dt>
+                <dd className="font-medium tabular-nums">{formatDateTime(moment)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
     </div>
   );
 }
@@ -71,7 +76,8 @@ export function TaskDetail({ id }: { id: string }) {
   const stopEditing = () => router.replace(pathname);
 
   async function save(values: TaskInput) {
-    setData(await api<Task>(`/tasks/${id}`, { method: "PUT", body: values }));
+    const saved = await api<Task>(`/tasks/${id}`, { method: "PUT", body: values });
+    setData(() => saved);
     showToast("success", "Changes saved");
     stopEditing();
   }
@@ -100,7 +106,7 @@ export function TaskDetail({ id }: { id: string }) {
   return (
     <>
       <Link
-        href="/tasks"
+        href={lastList()}
         className="mb-3 inline-flex items-center gap-1.5 self-start rounded-md font-medium text-muted transition-colors hover:text-ink"
       >
         <ArrowLeft className="size-4" aria-hidden />
@@ -122,13 +128,9 @@ export function TaskDetail({ id }: { id: string }) {
       </PageHeader>
 
       {!task ? (
-        <div
-          aria-busy="true"
-          className="space-y-3 panel p-5 sm:p-7"
-        >
-          <Skeleton className="h-6 w-1/3" />
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
+        <div aria-busy="true" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <Skeleton className="h-72 rounded-panel" />
+          <Skeleton className="h-72 rounded-panel max-lg:hidden" />
         </div>
       ) : editing ? (
         <TaskForm
@@ -144,13 +146,13 @@ export function TaskDetail({ id }: { id: string }) {
           onCancel={stopEditing}
         />
       ) : (
-        <TaskInformation task={task} onChanged={setData} />
+        <TaskInformation task={task} onChanged={(changed) => setData(() => changed)} />
       )}
 
       <DeleteTaskDialog
         task={taskToDelete}
         onClose={() => setTaskToDelete(null)}
-        onDeleted={() => router.replace("/tasks")}
+        onDeleted={() => router.replace(lastList())}
       />
     </>
   );

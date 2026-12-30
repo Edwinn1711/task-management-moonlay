@@ -31,13 +31,28 @@ export function Field({ id, label, error, optional, children }: FieldProps) {
         {optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
       {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-1.5 flex items-center gap-1.5 text-danger-ink">
-          <CircleAlert className="size-4 shrink-0" aria-hidden />
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={id}>{error}</FieldError>}
     </div>
+  );
+}
+
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={`${id}-error`} className="mt-1.5 flex items-center gap-1.5 text-danger-ink">
+      <CircleAlert className="size-4 shrink-0" aria-hidden />
+      {children}
+    </p>
+  );
+}
+
+/** Like Field, for a choice that is made with several buttons. */
+export function FieldGroup({ id, label, error, children }: Omit<FieldProps, "optional">) {
+  return (
+    <fieldset id={id} tabIndex={-1} aria-describedby={error ? `${id}-error` : undefined} className="min-w-0 outline-none">
+      <legend className="mb-2 font-semibold">{label}</legend>
+      {children}
+      {error && <FieldError id={id}>{error}</FieldError>}
+    </fieldset>
   );
 }
 

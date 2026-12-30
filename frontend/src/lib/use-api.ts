@@ -25,8 +25,14 @@ export function useApi<T>(path: string) {
     return () => controller.abort();
   }, [key, path]);
 
-  /** Show data the server returned from a change, without loading it again. */
-  const setData = (data: T) => setResult({ key, data });
+  /** Put a change that the server confirmed into the data, without loading it again. */
+  const setData = useCallback(
+    (change: (current: T) => T) =>
+      setResult((current) =>
+        current?.data === undefined ? current : { ...current, data: change(current.data) },
+      ),
+    [],
+  );
   const reload = useCallback(() => setVersion((current) => current + 1), []);
   const loading = result?.key !== key;
   return {

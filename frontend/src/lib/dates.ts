@@ -26,9 +26,24 @@ const hour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", timeZone: TIME_
 // The en-CA locale formats dates as YYYY-MM-DD.
 const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 
+/** The calendar date of a moment, as YYYY-MM-DD. */
+export function dateOf(moment: string | Date): string {
+  return isoDate.format(new Date(moment));
+}
+
 /** Today as YYYY-MM-DD. */
 export function todayIso(): string {
-  return isoDate.format(new Date());
+  return dateOf(new Date());
+}
+
+/** Days from one date to another; negative when the second is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000;
+}
+
+/** The backend's rule, for tasks that it has not seen in this state yet. */
+export function isOverdue({ status, deadline }: { status: string; deadline: string }): boolean {
+  return status !== "done" && deadline !== "" && deadline < todayIso();
 }
 
 /** The date a number of days after another, both YYYY-MM-DD. */
@@ -58,8 +73,7 @@ export function formatDate(date: string): string {
 
 /** Like formatDate, but says Yesterday, Today or Tomorrow when that applies. */
 export function formatDeadline(date: string): string {
-  const today = Date.parse(todayIso());
-  const days = (Date.parse(date) - today) / 86_400_000;
+  const days = daysBetween(todayIso(), date);
   if (days === -1) return "Yesterday";
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";

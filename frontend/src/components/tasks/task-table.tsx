@@ -32,17 +32,81 @@ function ActionLink({ href, label, icon: Icon }: { href: string; label: string; 
   );
 }
 
+type RowActionsProps = { task: Task; onDelete: (task: Task) => void };
+
+function RowActions({ task, onDelete }: RowActionsProps) {
+  return (
+    <span className="-ml-2 flex">
+      <ActionLink href={`/tasks/${task.id}`} label={`View ${task.title}`} icon={Eye} />
+      <ActionLink href={`/tasks/${task.id}?edit=1`} label={`Edit ${task.title}`} icon={Pencil} />
+      <button
+        type="button"
+        onClick={() => onDelete(task)}
+        aria-label={`Delete ${task.title}`}
+        title={`Delete ${task.title}`}
+        className={`${ACTION} hover:bg-danger-soft hover:text-danger-ink`}
+      >
+        <Trash2 className="size-4" aria-hidden />
+      </button>
+    </span>
+  );
+}
+
+function Title({ task }: { task: Task }) {
+  return (
+    <>
+      <Link
+        href={`/tasks/${task.id}`}
+        title={task.title}
+        className="block truncate font-semibold underline-offset-4 hover:underline"
+      >
+        {task.title}
+      </Link>
+      {task.description && (
+        <p className="mt-0.5 truncate text-[13px] text-muted">{task.description}</p>
+      )}
+    </>
+  );
+}
+
+function Assignee({ task }: { task: Task }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <Avatar name={task.assignee.name} />
+      <span className="truncate">{task.assignee.name}</span>
+    </span>
+  );
+}
+
 type Props = {
   /** Undefined while the first page is loading */
   tasks: Task[] | undefined;
-  onChanged: () => void;
+  onChanged: (task: Task) => void;
   onDelete: (task: Task) => void;
 };
 
+/** The same tasks as a table where it fits, and as cards where it would be cut off. */
 export function TaskTable({ tasks, onChanged, onDelete }: Props) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[880px] table-fixed text-left">
+    <div className="@container">
+      <ul className="grid gap-3 p-3 @xl:grid-cols-2 @min-[860px]:hidden">
+        {tasks?.map((task) => (
+          <li key={task.id} className="min-w-0 rounded-[14px] bg-canvas p-4">
+            <Title task={task} />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <StatusSelect task={task} onChanged={onChanged} />
+              <span className="text-[13px] tabular-nums">
+                <Deadline task={task} />
+              </span>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 text-[13px]">
+              <Assignee task={task} />
+              <RowActions task={task} onDelete={onDelete} />
+            </div>
+          </li>
+        )) ?? Array.from({ length: 6 }, (_, card) => <Skeleton key={card} className="h-36" />)}
+      </ul>
+      <table className="w-full table-fixed text-left @max-[860px]:hidden">
         <thead>
           <tr className="border-b border-line text-[13px] text-muted">
             {COLUMNS.map(({ label, className }) => (
@@ -59,16 +123,7 @@ export function TaskTable({ tasks, onChanged, onDelete }: Props) {
               className="border-b border-line transition-colors last:border-0 hover:bg-canvas/60"
             >
               <td className="px-5 py-3.5">
-                <Link
-                  href={`/tasks/${task.id}`}
-                  title={task.title}
-                  className="block truncate font-semibold underline-offset-4 hover:underline"
-                >
-                  {task.title}
-                </Link>
-                {task.description && (
-                  <p className="mt-0.5 truncate text-[13px] text-muted">{task.description}</p>
-                )}
+                <Title task={task} />
               </td>
               <td className="px-5 py-3.5">
                 <StatusSelect task={task} onChanged={onChanged} />
@@ -77,33 +132,10 @@ export function TaskTable({ tasks, onChanged, onDelete }: Props) {
                 <Deadline task={task} />
               </td>
               <td className="px-5 py-3.5">
-                <span className="flex items-center gap-2">
-                  <Avatar name={task.assignee.name} />
-                  <span className="truncate">{task.assignee.name}</span>
-                </span>
+                <Assignee task={task} />
               </td>
               <td className="px-5 py-2">
-                <span className="-ml-2 flex">
-                  <ActionLink
-                    href={`/tasks/${task.id}`}
-                    label={`View ${task.title}`}
-                    icon={Eye}
-                  />
-                  <ActionLink
-                    href={`/tasks/${task.id}?edit=1`}
-                    label={`Edit ${task.title}`}
-                    icon={Pencil}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => onDelete(task)}
-                    aria-label={`Delete ${task.title}`}
-                    title={`Delete ${task.title}`}
-                    className={`${ACTION} hover:bg-danger-soft hover:text-danger-ink`}
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
-                </span>
+                <RowActions task={task} onDelete={onDelete} />
               </td>
             </tr>
           )) ??

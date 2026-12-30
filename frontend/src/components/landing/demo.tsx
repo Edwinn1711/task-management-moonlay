@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DayStrip } from "@/components/ui/day-strip";
 import { ProgressRing } from "@/components/ui/progress-ring";
-import { addDays, formatDeadline } from "@/lib/dates";
+import { addDays, formatDeadline, isOverdue } from "@/lib/dates";
 import type { BoardTask, TaskStatus } from "@/lib/types";
 
 type Row = { title: string; name: string; status: TaskStatus; day: number };
@@ -166,7 +166,7 @@ export function Demo({ today }: { today: string }) {
     setTasks((current) =>
       current.map((task) =>
         task.id === id
-          ? { ...task, status, is_overdue: status !== "done" && task.deadline < today }
+          ? { ...task, status, is_overdue: isOverdue({ ...task, status }) }
           : task,
       ),
     );

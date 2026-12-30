@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, ListTodo, Plus, Search, SearchX } from "lucide-react";
+import { CloudOff, Columns3, ListTodo, Plus, Rows3, Search, SearchX } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,19 +8,28 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Message } from "@/components/ui/message";
 import { PageHeader } from "@/components/ui/page-header";
+import { Segmented } from "@/components/ui/segmented";
 import { errorMessage } from "@/lib/api";
+import { rememberList } from "@/lib/last-list";
 import type { Task, TaskPage, User } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
+import { useApi, useLiveApi } from "@/lib/use-api";
 import { DeleteTaskDialog } from "./delete-task-dialog";
 import { Pagination } from "./pagination";
+import { SavedBoard } from "./saved-board";
 import { StatusOptions } from "./status";
 import { TaskTable } from "./task-table";
 
 const PAGE_SIZE = 10;
+// The board has no pages. This is the most the API returns at once.
+const BOARD_SIZE = 100;
 const SEARCH_DELAY_MS = 300;
 const FILTERS = ["search", "status", "assignee_id"];
+const VIEWS = [
+  { value: "table", label: "Table", icon: Rows3 },
+  { value: "board", label: "Board", icon: Columns3 },
+] as const;
 
-/** Filters, sorting and page live in the URL, so Back, reload and shared links work. */
+/** View, filters, sorting and page live in the URL, so Back, reload and shared links work. */
 function useListParams() {
   const router = useRouter();
   const pathname = usePathname();
@@ -66,7 +75,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
   });
 
   return (
-    <div role="search" className="relative w-full sm:w-auto sm:flex-1 lg:w-64 lg:flex-none">
+    <div role="search" className="relative w-full sm:w-auto sm:flex-1 sm:min-w-44">
       <Search
         className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted"
         aria-hidden
@@ -86,27 +95,38 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
 
 export function TaskList() {
   const { params, update } = useListParams();
+  const board = params.get("view") === "board";
+  const pageSize = board ? BOARD_SIZE : PAGE_SIZE;
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1") || 1);
   const hasFilters = FILTERS.some((name) => params.has(name));
 
   const query = new URLSearchParams(params);
   query.set("page", String(page));
-  query.set("page_size", String(PAGE_SIZE));
-  const tasks = useApi<TaskPage>(`/tasks?${query}`);
+  query.set("page_size", String(pageSize));
+  query.delete("view");
+  const tasks = useLiveApi<TaskPage>(`/tasks?${query}`);
   const users = useApi<User[]>("/users");
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   // The page can end up past the end, for example after deleting its last task.
   const { data, loading } = tasks;
-  const lastPage = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : page;
+  const lastPage = data ? Math.max(1, Math.ceil(data.total / pageSize)) : page;
   const pastTheEnd = !loading && page > lastPage;
   useEffect(() => {
     if (pastTheEnd) update({ page: String(lastPage) });
   });
 
+  useEffect(() => rememberList(params.size ? `/tasks?${params}` : "/tasks"), [params]);
+
+  const replaceTask = (changed: Task) =>
+    tasks.setData((current) => ({
+      ...current,
+      items: current.items.map((task) => (task.id === changed.id ? changed : task)),
+    }));
+
   const clearFilters = () => update(Object.fromEntries(FILTERS.map((name) => [name, ""])));
 
-  function renderContent() {
+  function renderMessage() {
     if (tasks.error) {
       return (
         <Message
@@ -149,9 +169,26 @@ export function TaskList() {
         </Message>
       );
     }
+    return null;
+  }
+
+  function renderTasks() {
+    if (board) {
+      return (
+        <>
+          <SavedBoard tasks={data?.items} onChanged={replaceTask} />
+          {data && data.total > data.items.length && (
+            <p className="mt-4 text-muted">
+              Showing the first {data.items.length} of {data.total} tasks. Search or filter to see
+              the others.
+            </p>
+          )}
+        </>
+      );
+    }
     return (
-      <div aria-busy={loading} className={data && loading ? "opacity-60 transition-opacity" : ""}>
-        <TaskTable tasks={data?.items} onChanged={tasks.reload} onDelete={setTaskToDelete} />
+      <div className="panel overflow-hidden">
+        <TaskTable tasks={data?.items} onChanged={replaceTask} onDelete={setTaskToDelete} />
         {data && (
           <div className="border-t border-line">
             <Pagination
@@ -166,34 +203,46 @@ export function TaskList() {
     );
   }
 
+  const message = renderMessage();
   return (
     <>
       <PageHeader title="All Tasks" description="Manage and track your tasks.">
-        <Link href="/tasks/new" className={buttonClass()}>
+        <Link href="/tasks/new" className={buttonClass("primary", "max-md:hidden")}>
           <Plus className="size-4" aria-hidden />
           New Task
         </Link>
       </PageHeader>
 
       <div className="mb-5 flex flex-wrap gap-2.5">
+        <div className="max-sm:w-full">
+          <Segmented
+            label="View"
+            options={[...VIEWS]}
+            value={board ? "board" : "table"}
+            // Each column of the board is a status, so that filter has no use there.
+            onChange={(view) => update(view === "board" ? { view, status: "" } : { view: "" })}
+          />
+        </div>
         <SearchField
           value={params.get("search") ?? ""}
           onChange={(search) => update({ search })}
         />
-        <Select
-          aria-label="Filter by status"
-          value={params.get("status") ?? ""}
-          onChange={(event) => update({ status: event.target.value })}
-          className="w-[calc(50%-0.3125rem)] sm:w-40"
-        >
-          <option value="">All statuses</option>
-          <StatusOptions />
-        </Select>
+        {!board && (
+          <Select
+            aria-label="Filter by status"
+            value={params.get("status") ?? ""}
+            onChange={(event) => update({ status: event.target.value })}
+            className="flex-1 sm:w-36 sm:flex-none"
+          >
+            <option value="">All statuses</option>
+            <StatusOptions />
+          </Select>
+        )}
         <Select
           aria-label="Filter by assignee"
           value={params.get("assignee_id") ?? ""}
           onChange={(event) => update({ assignee_id: event.target.value })}
-          className="w-[calc(50%-0.3125rem)] sm:w-44"
+          className="flex-1 sm:w-40 sm:flex-none"
         >
           <option value="">All assignees</option>
           {users.data?.map((user) => (
@@ -206,18 +255,26 @@ export function TaskList() {
           aria-label="Sort tasks"
           value={params.get("sort") ?? "deadline_asc"}
           onChange={(event) => update({ sort: event.target.value })}
-          className="w-full sm:w-52 lg:ml-auto"
+          className="w-full sm:w-50"
         >
-          <option value="deadline_asc">Deadline: earliest first</option>
-          <option value="deadline_desc">Deadline: latest first</option>
+          <option value="deadline_asc">Earliest deadline</option>
+          <option value="deadline_desc">Latest deadline</option>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </Select>
       </div>
 
-      <div className="panel overflow-hidden">
-        {renderContent()}
-      </div>
+      {message ? (
+        <div className="panel">{message}</div>
+      ) : (
+        // Waits a moment before fading, so a quick reload doesn't flicker
+        <div
+          aria-busy={loading}
+          className={data && loading ? "opacity-60 transition-opacity delay-200" : ""}
+        >
+          {renderTasks()}
+        </div>
+      )}
 
       <DeleteTaskDialog
         task={taskToDelete}

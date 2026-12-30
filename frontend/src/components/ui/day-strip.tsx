@@ -5,7 +5,7 @@ type Props = {
   today: string;
   selected: string;
   /** Number of tasks per day, shown as dots */
-  counts: Record<string, number>;
+  counts?: Record<string, number>;
   onSelect: (day: string) => void;
 };
 
@@ -14,13 +14,14 @@ export function DayStrip({ days, today, selected, counts, onSelect }: Props) {
   return (
     <div className="grid auto-cols-fr grid-flow-col gap-1 sm:gap-2">
       {days.map((day) => {
-        const count = counts[day] ?? 0;
+        const count = counts?.[day] ?? 0;
+        const label = `${formatWeekday(day)}, ${formatDate(day)}`;
         return (
           <button
             key={day}
             type="button"
             aria-pressed={day === selected}
-            aria-label={`${formatWeekday(day)}, ${formatDate(day)}, ${count} ${count === 1 ? "task" : "tasks"}`}
+            aria-label={counts ? `${label}, ${count} ${count === 1 ? "task" : "tasks"}` : label}
             onClick={() => onSelect(day)}
             className="flex flex-col items-center rounded-control py-2.5 transition duration-200 hover:bg-canvas active:scale-95 aria-pressed:bg-sun"
           >
@@ -32,11 +33,13 @@ export function DayStrip({ days, today, selected, counts, onSelect }: Props) {
             >
               {Number(day.slice(8))}
             </span>
-            <span className="mt-1.5 flex h-1.5 gap-0.5">
-              {Array.from({ length: Math.min(count, 3) }, (_, dot) => (
-                <span key={dot} className="size-1.5 rounded-full bg-coal" />
-              ))}
-            </span>
+            {counts && (
+              <span className="mt-1.5 flex h-1.5 gap-0.5">
+                {Array.from({ length: Math.min(count, 3) }, (_, dot) => (
+                  <span key={dot} className="size-1.5 rounded-full bg-coal" />
+                ))}
+              </span>
+            )}
           </button>
         );
       })}

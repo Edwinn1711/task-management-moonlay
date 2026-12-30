@@ -1,13 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
+import { Field, FieldGroup, FormError, Input, Textarea } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/message";
 import { ApiError, errorMessage } from "@/lib/api";
-import type { TaskInput, TaskStatus, User } from "@/lib/types";
+import { isOverdue } from "@/lib/dates";
+import { STATUS_LABELS, type TaskInput, type User } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
-import { StatusDot, StatusOptions } from "./status";
+import { AssigneePicker } from "./assignee-picker";
+import { DeadlinePicker } from "./deadline-picker";
+import { StatusDot, StatusSteps } from "./status";
+import { COLUMN_COLOR, TaskCard } from "./task-card";
 
 type Errors = Partial<Record<keyof TaskInput, string>>;
 
@@ -78,103 +82,91 @@ export function TaskForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="max-w-2xl panel"
-    >
-      <div className="space-y-5 p-5 sm:p-7">
-        {formError && <FormError>{formError}</FormError>}
-        <Field id="title" label="Task title" error={errors.title}>
-          <Input
-            id="title"
-            value={values.title}
-            onChange={(event) => update("title", event.target.value)}
-            maxLength={200}
-            required
-            autoFocus
-            error={errors.title}
-          />
-        </Field>
-        <Field id="description" label="Description" optional error={errors.description}>
-          <Textarea
-            id="description"
-            value={values.description}
-            onChange={(event) => update("description", event.target.value)}
-            maxLength={5000}
-            error={errors.description}
-          />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="status" label="Status" error={errors.status}>
-            <Select
-              id="status"
-              value={values.status}
-              onChange={(event) => update("status", event.target.value as TaskStatus)}
-              error={errors.status}
-              leading={
-                <span className="flex w-7 justify-center">
-                  <StatusDot status={values.status} />
-                </span>
-              }
-            >
-              <StatusOptions />
-            </Select>
-          </Field>
-          <Field id="deadline" label="Deadline" error={errors.deadline}>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <form onSubmit={handleSubmit} noValidate className="panel min-w-0">
+        <div className="space-y-6 p-5 sm:p-7">
+          {formError && <FormError>{formError}</FormError>}
+          <Field id="title" label="Task title" error={errors.title}>
             <Input
-              id="deadline"
-              type="date"
-              value={values.deadline}
-              onChange={(event) => update("deadline", event.target.value)}
-              min="2000-01-01"
-              max="9999-12-31"
+              id="title"
+              value={values.title}
+              onChange={(event) => update("title", event.target.value)}
+              maxLength={200}
               required
+              autoFocus
+              error={errors.title}
+            />
+          </Field>
+          <Field id="description" label="Description" optional error={errors.description}>
+            <Textarea
+              id="description"
+              value={values.description}
+              onChange={(event) => update("description", event.target.value)}
+              maxLength={5000}
+              error={errors.description}
+            />
+          </Field>
+          <FieldGroup id="status" label="Status" error={errors.status}>
+            <StatusSteps status={values.status} onChange={(status) => update("status", status)} />
+          </FieldGroup>
+          <Field id="deadline" label="Deadline" error={errors.deadline}>
+            <DeadlinePicker
+              id="deadline"
+              value={values.deadline}
+              onChange={(deadline) => update("deadline", deadline)}
               error={errors.deadline}
             />
           </Field>
-        </div>
-        <Field
-          id="assignee_id"
-          label="Assignee"
-          error={errors.assignee_id ?? (users.error ? "The user list did not load." : undefined)}
-        >
-          <div className="flex gap-2">
-            <Select
-              id="assignee_id"
-              value={values.assignee_id}
-              onChange={(event) => update("assignee_id", event.target.value)}
-              disabled={!users.data}
-              required
-              error={errors.assignee_id}
-              leading={assignee && <Avatar name={assignee.name} />}
-              className="flex-1"
-            >
-              <option value="" disabled>
-                {users.loading ? "Loading users" : "Select an assignee"}
-              </option>
-              {users.data?.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </Select>
-            {users.error !== undefined && (
-              <Button variant="secondary" onClick={users.reload}>
-                Reload
-              </Button>
+          <FieldGroup id="assignee_id" label="Assignee" error={errors.assignee_id}>
+            {users.data ? (
+              <AssigneePicker
+                users={users.data}
+                value={values.assignee_id}
+                onChange={(id) => update("assignee_id", id)}
+                invalid={!!errors.assignee_id}
+              />
+            ) : users.error ? (
+              <div className="flex flex-wrap items-center gap-3 text-danger-ink">
+                The list of people didn&apos;t load.
+                <Button variant="secondary" onClick={users.reload}>
+                  Reload
+                </Button>
+              </div>
+            ) : (
+              <Skeleton className="h-12" />
             )}
-          </div>
-        </Field>
-      </div>
-      <div className="flex justify-end gap-2 border-t border-line px-5 py-4 max-sm:*:flex-1 sm:px-7">
-        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
-          Cancel
-        </Button>
-        <Button type="submit" loading={submitting}>
-          {submitLabel}
-        </Button>
-      </div>
-    </form>
+          </FieldGroup>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-line px-5 py-4 max-sm:*:flex-1 sm:px-7">
+          <Button variant="secondary" onClick={onCancel} disabled={submitting}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={submitting}>
+            {submitLabel}
+          </Button>
+        </div>
+      </form>
+
+      <aside aria-label="Preview" className="sticky top-21 max-lg:hidden">
+        <div
+          className={`rounded-panel p-3 transition-colors duration-500 ${COLUMN_COLOR[values.status]}`}
+        >
+          <p className="flex items-center gap-2 px-1 pt-1 pb-3 font-bold">
+            <StatusDot status={values.status} />
+            {STATUS_LABELS[values.status]}
+          </p>
+          <TaskCard
+            task={{
+              title: values.title.trim() || "Task title",
+              status: values.status,
+              deadline: values.deadline,
+              is_overdue: isOverdue(values),
+              assignee: assignee ?? null,
+            }}
+          />
+        </div>
+        <p className="mt-3 px-1 text-[13px] text-muted">This is how the task looks on the board.</p>
+      </aside>
+    </div>
   );
 }
