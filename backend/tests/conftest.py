@@ -26,6 +26,7 @@ from app.config import BACKEND_DIR  # noqa: E402
 from app.database import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
+from app.rate_limit import chat_limiter, login_limiter  # noqa: E402
 from app.security import hash_password  # noqa: E402
 
 PASSWORD = "correct-password"
@@ -51,6 +52,12 @@ def clean_tables(schema):
     with engine.begin() as connection:
         assert connection.scalar(text("SELECT current_schema()")) == TEST_SCHEMA
         connection.execute(text(f"TRUNCATE {TEST_SCHEMA}.tasks, {TEST_SCHEMA}.users"))
+
+
+@pytest.fixture(autouse=True)
+def clean_limits():
+    login_limiter.reset()
+    chat_limiter.reset()
 
 
 @pytest.fixture

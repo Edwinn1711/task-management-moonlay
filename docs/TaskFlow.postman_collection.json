@@ -54,7 +54,7 @@
                 }
               }
             },
-            "description": "Signs in and stores the token in `access_token`, which every other request uses.\n\n`remember_me: true` extends the token from 60 minutes to 7 days."
+            "description": "Signs in and stores the token in `access_token`, which every other request uses.\n\n`remember_me: true` extends the token from 60 minutes to 7 days.\n\nAfter 10 failed attempts for one email within 5 minutes, the answer is 429. `Retry-After` is the number of seconds to wait."
           },
           "response": [
             {
@@ -194,6 +194,56 @@
               ],
               "cookie": [],
               "body": "{\n  \"detail\": \"Invalid input\",\n  \"errors\": [\n    {\n      \"field\": \"email\",\n      \"message\": \"value is not a valid email address: An email address must have an @-sign.\"\n    },\n    {\n      \"field\": \"password\",\n      \"message\": \"String should have at least 1 character\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "429 - Too many failed attempts",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"wrong\",\n  \"remember_me\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Too many failed sign-in attempts. Wait a few minutes and try again.\",\n  \"errors\": []\n}"
             }
           ]
         },
@@ -1865,7 +1915,7 @@
                 }
               }
             },
-            "description": "Asks the AI Assistant a question about the tasks, in Indonesian or English.\n\n`reply` is plain text. `tasks` has the tasks that the reply names, so the app can link to them.\n\nNeeds `GEMINI_API_KEY` in `backend/.env`; without it the answer is 503.\n\n`messages` is the conversation so far, oldest first, at most 20 messages. The last one must have the role `user`. The server does not store it, so send earlier messages again for follow-up questions.\n\nOther errors: 429 when the Gemini request limit is reached, 502 when Gemini does not answer."
+            "description": "Asks the AI Assistant a question about the tasks, in Indonesian or English.\n\n`reply` is plain text. `tasks` has the tasks that the reply names, so the app can link to them.\n\nNeeds `GEMINI_API_KEY` in `backend/.env`; without it the answer is 503.\n\n`messages` is the conversation so far, oldest first, at most 20 messages. The last one must have the role `user`. The server does not store it, so send earlier messages again for follow-up questions.\n\nOther errors: 429 after 10 questions in a minute or when the Gemini request limit is reached, 502 when Gemini does not answer."
           },
           "response": [
             {
@@ -2122,6 +2172,52 @@
               ],
               "cookie": [],
               "body": "{\n  \"detail\": \"The AI Assistant is not set up. Add GEMINI_API_KEY to backend/.env.\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "429 - Too many questions",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/chat",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chat"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Berapa jumlah task yang sudah selesai?\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"You asked many questions in a short time. Wait a minute and try again.\",\n  \"errors\": []\n}"
             }
           ]
         }

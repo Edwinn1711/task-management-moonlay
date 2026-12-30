@@ -203,6 +203,13 @@ Setiap request dilengkapi contoh response. Request **Ask the assistant** membutu
 
 Satu user dapat memiliki banyak task, dan setiap task memiliki satu assignee (`tasks.assignee_id` ke `users.id`).
 
+## Keamanan
+
+- Password di-hash dengan Argon2 dan tidak pernah dikirim lewat API.
+- Token disimpan frontend di cookie `HttpOnly`, jadi tidak bisa dibaca JavaScript di browser.
+- Login dibatasi 10 percobaan gagal per email dalam 5 menit, dan AI Assistant 10 pertanyaan per user dalam 1 menit. Setelah itu API membalas `429` dengan header `Retry-After`.
+- Frontend menolak permintaan ubah data dari origin lain, dan halamannya tidak bisa ditampilkan di dalam situs lain.
+
 ## Test
 
 Dari folder `backend`:
@@ -218,6 +225,9 @@ Test berjalan di PostgreSQL dalam schema terpisah (`taskflow_test`), jadi data c
 
 - Tidak ada pembagian hak akses: semua user yang login dapat mengubah semua task.
 - Pendaftaran terbuka: siapa pun yang mendaftar langsung bisa mengakses semua task. Email belum diverifikasi.
-- Percobaan login dan pendaftaran belum dibatasi.
+- Pendaftaran belum dibatasi jumlahnya.
+- Hitungan batas login dan AI Assistant disimpan di memori backend, jadi hilang saat backend dijalankan ulang.
+- Selama batas login tercapai, pemilik email itu juga harus menunggu.
+- Logout menghapus token dari browser, tetapi token yang sudah disalin tetap berlaku sampai kedaluwarsa: 1 jam, atau 7 hari dengan Remember me.
 - Papan menampilkan paling banyak 100 task sekaligus.
 - Frontend belum memiliki test otomatis.

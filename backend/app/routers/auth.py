@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import settings
 from app.dependencies import CurrentUser, SessionDep
 from app.models import User
+from app.rate_limit import login_limiter
 from app.schemas import (
     ErrorResponse,
     LoginRequest,
@@ -56,15 +57,25 @@ def register(body: RegisterRequest, session: SessionDep) -> TokenResponse:
     return _token_response(user, timedelta(minutes=settings.jwt_expire_minutes))
 
 
-@router.post("/login", responses=UNAUTHORIZED)
+@router.post(
+    "/login",
+    responses={
+        **UNAUTHORIZED,
+        429: {"model": ErrorResponse, "description": "Too many failed attempts"},
+    },
+)
 def login(body: LoginRequest, session: SessionDep) -> TokenResponse:
-    user = session.scalar(select(User).where(User.email == body.email.lower()))
+    email = body.email.lower()
+    # Counted before the password is checked, so simultaneous attempts can't slip through.
+    login_limiter.check(email)
+    user = session.scalar(select(User).where(User.email == email))
     password_hash = user.password_hash if user else _UNKNOWN_USER_HASH
     password_ok = verify_password(body.password, password_hash)
     if user is None or not password_ok:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, "Incorrect email or password"
         )
+    login_limiter.reset(email)
 
     lifetime = (
         timedelta(days=settings.jwt_remember_days)
