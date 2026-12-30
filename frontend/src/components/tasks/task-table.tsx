@@ -8,18 +8,16 @@ import type { Task } from "@/lib/types";
 import { Deadline } from "./deadline";
 import { StatusSelect } from "./status";
 
-// The description is left out on small screens to keep the status in view.
 const COLUMNS = [
-  { label: "Task title", className: "lg:w-[22%]" },
-  { label: "Description", className: "hidden lg:table-cell" },
+  { label: "Task", className: "" },
   { label: "Status", className: "w-40" },
   { label: "Deadline", className: "w-46" },
   { label: "Assignee", className: "w-44" },
-  { label: "Actions", className: "w-32" },
+  { label: "Actions", className: "w-36" },
 ];
 
 const ACTION =
-  "flex size-8 items-center justify-center rounded-control text-muted transition-colors";
+  "flex size-9 items-center justify-center rounded-control text-muted transition-colors";
 
 function ActionLink({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
   return (
@@ -27,7 +25,7 @@ function ActionLink({ href, label, icon: Icon }: { href: string; label: string; 
       href={href}
       aria-label={label}
       title={label}
-      className={`${ACTION} hover:bg-slate-100 hover:text-ink`}
+      className={`${ACTION} hover:bg-canvas hover:text-ink`}
     >
       <Icon className="size-4" aria-hidden />
     </Link>
@@ -44,11 +42,11 @@ type Props = {
 export function TaskTable({ tasks, onChanged, onDelete }: Props) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[860px] lg:min-w-[980px] table-fixed text-left">
+      <table className="w-full min-w-[880px] table-fixed text-left">
         <thead>
-          <tr className="border-b border-line bg-canvas text-[13px] text-muted">
+          <tr className="border-b border-line text-[13px] text-muted">
             {COLUMNS.map(({ label, className }) => (
-              <th key={label} scope="col" className={`px-4 py-2.5 font-medium ${className}`}>
+              <th key={label} scope="col" className={`px-5 py-3.5 font-semibold ${className}`}>
                 {label}
               </th>
             ))}
@@ -58,33 +56,33 @@ export function TaskTable({ tasks, onChanged, onDelete }: Props) {
           {tasks?.map((task) => (
             <tr
               key={task.id}
-              className="border-b border-line transition-colors last:border-0 hover:bg-canvas"
+              className="border-b border-line transition-colors last:border-0 hover:bg-canvas/60"
             >
-              <td className="px-4 py-3">
+              <td className="px-5 py-3.5">
                 <Link
                   href={`/tasks/${task.id}`}
                   title={task.title}
-                  className="block truncate font-medium hover:text-primary"
+                  className="block truncate font-semibold underline-offset-4 hover:underline"
                 >
                   {task.title}
                 </Link>
+                {task.description && (
+                  <p className="mt-0.5 truncate text-[13px] text-muted">{task.description}</p>
+                )}
               </td>
-              <td className="hidden px-4 py-3 text-muted lg:table-cell">
-                <span className="block truncate">{task.description ?? "No description"}</span>
-              </td>
-              <td className="px-4 py-3">
+              <td className="px-5 py-3.5">
                 <StatusSelect task={task} onChanged={onChanged} />
               </td>
-              <td className="px-4 py-3 tabular-nums">
+              <td className="px-5 py-3.5 tabular-nums">
                 <Deadline task={task} />
               </td>
-              <td className="px-4 py-3">
+              <td className="px-5 py-3.5">
                 <span className="flex items-center gap-2">
                   <Avatar name={task.assignee.name} />
                   <span className="truncate">{task.assignee.name}</span>
                 </span>
               </td>
-              <td className="px-4 py-2">
+              <td className="px-5 py-2">
                 <span className="-ml-2 flex">
                   <ActionLink
                     href={`/tasks/${task.id}`}
@@ -112,7 +110,7 @@ export function TaskTable({ tasks, onChanged, onDelete }: Props) {
             Array.from({ length: 8 }, (_, row) => (
               <tr key={row} className="border-b border-line last:border-0">
                 {COLUMNS.map(({ label, className }) => (
-                  <td key={label} className={`px-4 py-4.5 ${className}`}>
+                  <td key={label} className={`px-5 py-6 ${className}`}>
                     <Skeleton className="h-4 w-3/4" />
                   </td>
                 ))}

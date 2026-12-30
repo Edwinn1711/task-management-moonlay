@@ -34,10 +34,10 @@ function AnswerText({ text }: { text: string }) {
 function AssistantRow({ children }: { children: ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-control bg-navy text-white max-sm:hidden">
+      <span className="mt-1 flex size-9 shrink-0 items-center justify-center rounded-control bg-coal text-sun max-sm:hidden">
         <MessagesSquare className="size-4" strokeWidth={1.75} aria-hidden />
       </span>
-      <div className="min-w-0 rounded-panel border border-line bg-white px-4 py-2.5 leading-6 wrap-anywhere">
+      <div className="min-w-0 panel rounded-tl-md px-5 py-3 leading-6 wrap-anywhere">
         <span className="sr-only">Assistant: </span>
         {children}
       </div>
@@ -53,7 +53,7 @@ export function Conversation({ messages, pending }: Props) {
       {messages.map((message, index) =>
         message.role === "user" ? (
           <li key={index} className="flex justify-end pl-10">
-            <p className="min-w-0 rounded-panel bg-primary px-4 py-2.5 leading-6 wrap-anywhere whitespace-pre-line text-white">
+            <p className="min-w-0 rounded-panel rounded-tr-md bg-coal px-5 py-3 leading-6 wrap-anywhere whitespace-pre-line text-white">
               <span className="sr-only">You: </span>
               {message.content}
             </p>

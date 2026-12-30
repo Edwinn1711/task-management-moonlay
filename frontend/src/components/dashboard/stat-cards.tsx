@@ -18,7 +18,7 @@ const CARDS: Card[] = [
     href: "/tasks",
     icon: LayoutList,
     className: "bg-white",
-    iconClassName: "text-navy",
+    iconClassName: "text-ink",
   },
   {
     key: "todo",
@@ -58,17 +58,17 @@ export function StatCards({ summary }: { summary: DashboardSummary }) {
         <li key={key}>
           <Link
             href={href}
-            className={`flex items-center gap-3 rounded-panel border border-line p-4 transition-colors hover:border-muted ${className}`}
+            className={`flex items-center gap-3 rounded-panel p-5 shadow-panel transition duration-300 ease-out-quint hover:-translate-y-1 ${className}`}
           >
             <Icon className={`size-5 shrink-0 ${iconClassName}`} strokeWidth={1.75} aria-hidden />
-            <span className="font-medium">{label}</span>
+            <span className="font-semibold">{label}</span>
             <span className="ml-auto flex items-baseline gap-2 tabular-nums">
               {key !== "total" && (
-                <span className="text-[13px] text-slate-600">
+                <span className="text-[13px] text-muted">
                   {percentOf(summary[key], summary.total)}%
                 </span>
               )}
-              <span className="text-2xl leading-8 font-semibold tracking-tight">
+              <span className="text-3xl leading-9 font-bold tracking-tight">
                 {summary[key]}
               </span>
             </span>

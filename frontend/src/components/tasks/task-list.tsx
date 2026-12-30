@@ -68,7 +68,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
   return (
     <div role="search" className="relative w-full sm:w-auto sm:flex-1 lg:w-64 lg:flex-none">
       <Search
-        className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted"
+        className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted"
         aria-hidden
       />
       <Input
@@ -78,7 +78,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         maxLength={200}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="pl-9"
+        className="pl-10"
       />
     </div>
   );
@@ -175,7 +175,7 @@ export function TaskList() {
         </Link>
       </PageHeader>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap gap-2.5">
         <SearchField
           value={params.get("search") ?? ""}
           onChange={(search) => update({ search })}
@@ -184,7 +184,7 @@ export function TaskList() {
           aria-label="Filter by status"
           value={params.get("status") ?? ""}
           onChange={(event) => update({ status: event.target.value })}
-          className="w-[calc(50%-0.25rem)] sm:w-40"
+          className="w-[calc(50%-0.3125rem)] sm:w-40"
         >
           <option value="">All statuses</option>
           <StatusOptions />
@@ -193,7 +193,7 @@ export function TaskList() {
           aria-label="Filter by assignee"
           value={params.get("assignee_id") ?? ""}
           onChange={(event) => update({ assignee_id: event.target.value })}
-          className="w-[calc(50%-0.25rem)] sm:w-44"
+          className="w-[calc(50%-0.3125rem)] sm:w-44"
         >
           <option value="">All assignees</option>
           {users.data?.map((user) => (
@@ -215,7 +215,7 @@ export function TaskList() {
         </Select>
       </div>
 
-      <div className="overflow-hidden rounded-panel border border-line bg-white">
+      <div className="panel overflow-hidden">
         {renderContent()}
       </div>
 

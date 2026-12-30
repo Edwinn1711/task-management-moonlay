@@ -7,14 +7,16 @@ type Props = { icon: LucideIcon; title: string; description: string; children?: 
 export function Message({ icon: Icon, title, description, children }: Props) {
   return (
     <div className="flex flex-col items-center px-6 py-16 text-center">
-      <Icon className="size-6 text-muted" strokeWidth={1.75} aria-hidden />
-      <h2 className="mt-3 text-base font-semibold">{title}</h2>
+      <span className="flex size-16 items-center justify-center rounded-panel bg-sun-soft">
+        <Icon className="size-7" strokeWidth={1.75} aria-hidden />
+      </span>
+      <h2 className="mt-5 text-lg font-bold">{title}</h2>
       <p className="mt-1 max-w-sm leading-6 text-muted">{description}</p>
-      {children && <div className="mt-5 flex gap-2">{children}</div>}
+      {children && <div className="mt-6 flex flex-wrap justify-center gap-2">{children}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <span className={`block animate-pulse rounded bg-slate-200 ${className}`} />;
+  return <span className={`block animate-pulse rounded-lg bg-line ${className}`} />;
 }

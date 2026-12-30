@@ -2,18 +2,20 @@ import { LoaderCircle } from "lucide-react";
 import type { ComponentProps } from "react";
 
 const VARIANTS = {
-  primary: "bg-primary text-white hover:bg-primary-dark",
-  secondary: "border border-line-strong bg-white text-ink hover:bg-canvas",
-  danger: "bg-danger-ink text-white hover:bg-red-800",
+  primary: "bg-coal text-white hover:bg-coal-light",
+  // For the main action on a coal surface, where the primary button would disappear
+  accent: "bg-sun text-coal hover:bg-sun-dark",
+  secondary: "bg-white text-ink ring-1 ring-line-strong ring-inset hover:bg-canvas hover:ring-ink",
+  danger: "bg-danger-ink text-white hover:bg-[#8f1d17]",
   "danger-outline":
-    "border border-line-strong bg-white text-danger-ink hover:border-danger-ink hover:bg-danger-soft",
+    "bg-white text-danger-ink ring-1 ring-line-strong ring-inset hover:bg-danger-soft hover:ring-danger-ink",
 };
 
 export type ButtonVariant = keyof typeof VARIANTS;
 
 /** Button look, also used for links that act as the main action of a page. */
 export function buttonClass(variant: ButtonVariant = "primary", className = "") {
-  return `inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-control px-3.5 font-medium whitespace-nowrap transition-colors disabled:opacity-60 ${VARIANTS[variant]} ${className}`;
+  return `inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control px-5 font-semibold whitespace-nowrap transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 ${VARIANTS[variant]} ${className}`;
 }
 
 type Props = ComponentProps<"button"> & { variant?: ButtonVariant; loading?: boolean };

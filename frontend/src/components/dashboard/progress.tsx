@@ -13,17 +13,17 @@ export function Progress({ summary }: { summary: DashboardSummary }) {
   return (
     <section
       aria-labelledby="progress-title"
-      className="rounded-panel border border-line bg-white p-4"
+      className="panel p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="progress-title" className="font-semibold">
+        <h2 id="progress-title" className="font-bold">
           Task completion
         </h2>
         <p className="text-muted tabular-nums">
           {done} of {total} done, {percentOf(done, total)}%
         </p>
       </div>
-      <div className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+      <div className="mt-3 flex h-3 gap-1 overflow-hidden rounded-full" aria-hidden>
         {segments.map(({ name, count, color }) => (
           <span
             key={name}

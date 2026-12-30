@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 // 16px text on phones: iOS zooms the page when a smaller field gets focus.
 const CONTROL =
-  "max-sm:text-base w-full rounded-control border bg-white px-3 text-ink placeholder:text-muted transition-colors focus:border-primary disabled:bg-canvas disabled:text-muted";
+  "max-sm:text-base w-full rounded-control border bg-white px-3.5 text-ink placeholder:text-muted transition focus:border-ink focus:ring-4 focus:ring-sun/60 focus:outline-none disabled:bg-canvas disabled:text-muted";
 
 function controlClass(invalid: boolean, className = "") {
   const border = invalid ? "border-danger-ink" : "border-line-strong hover:border-muted";
@@ -26,7 +26,7 @@ type FieldProps = {
 export function Field({ id, label, error, optional, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-medium">
+      <label htmlFor={id} className="mb-2 block font-semibold">
         {label}
         {optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
@@ -44,7 +44,7 @@ export function Field({ id, label, error, optional, children }: FieldProps) {
 export function Input({ error, className, ...props }: ComponentProps<"input"> & { error?: string }) {
   return (
     <input
-      className={controlClass(!!error, `h-9 ${className ?? ""}`)}
+      className={controlClass(!!error, `h-11 ${className ?? ""}`)}
       {...errorProps(props.id, error)}
       {...props}
     />
@@ -54,7 +54,7 @@ export function Input({ error, className, ...props }: ComponentProps<"input"> & 
 export function Textarea({ error, ...props }: ComponentProps<"textarea"> & { error?: string }) {
   return (
     <textarea
-      className={controlClass(!!error, "min-h-28 resize-y py-2 leading-6")}
+      className={controlClass(!!error, "min-h-32 resize-y py-2.5 leading-6")}
       {...errorProps(props.id, error)}
       {...props}
     />
@@ -71,19 +71,19 @@ export function Select({ error, leading, className, children, ...props }: Select
   return (
     <span className={`relative block ${className ?? ""}`}>
       {leading && (
-        <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center">
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
           {leading}
         </span>
       )}
       <select
-        className={controlClass(!!error, `h-9 appearance-none pr-9 ${leading ? "pl-11" : ""}`)}
+        className={controlClass(!!error, `h-11 pr-9 ${leading ? "pl-12" : ""}`)}
         {...errorProps(props.id, error)}
         {...props}
       >
         {children}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute top-2.5 right-3 size-4 text-muted"
+        className="pointer-events-none absolute top-3.5 right-3 size-4 text-muted"
         aria-hidden
       />
     </span>
@@ -94,7 +94,7 @@ export function FormError({ children }: { children: ReactNode }) {
   return (
     <p
       role="alert"
-      className="flex items-start gap-2 rounded-control bg-danger-soft px-3 py-2.5 text-danger-ink"
+      className="flex items-start gap-2 rounded-control bg-danger-soft px-3.5 py-3 text-danger-ink"
     >
       <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
       {children}

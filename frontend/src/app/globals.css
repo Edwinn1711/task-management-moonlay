@@ -1,42 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-navy: #111827;
-  --color-canvas: #f8fafc;
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
-  --color-ink: #111827;
-  --color-muted: #64748b;
+  /* Coal carries actions and navigation, sun marks what is active right now. */
+  --color-coal: #24282a;
+  --color-coal-light: #3a4043;
+  --color-sun: #ffd84d;
+  --color-sun-dark: #f7c926;
+  --color-sun-soft: #fff3c4;
 
-  /* Status: the base color marks dots, -ink is readable as text on -soft. */
-  --color-todo: #f59e0b;
-  --color-todo-soft: #fffbeb;
-  --color-todo-ink: #92400e;
-  --color-progress: #3b82f6;
-  --color-progress-soft: #eff6ff;
-  --color-progress-ink: #1d4ed8;
-  --color-done: #10b981;
-  --color-done-soft: #ecfdf5;
-  --color-done-ink: #047857;
-  --color-danger: #ef4444;
-  --color-danger-soft: #fef2f2;
-  --color-danger-ink: #b91c1c;
+  --color-canvas: #f0f1ef;
+  --color-line: #e3e5e1;
+  --color-line-strong: #c3c8c3;
+  --color-ink: #1d2123;
+  --color-muted: #5a6265;
+  /* Secondary text on coal */
+  --color-mist: #b9c0c0;
 
-  /* Controls 6px, panels 8px, dialogs 10px */
-  --radius-control: 6px;
-  --radius-panel: 8px;
-  --radius-dialog: 10px;
+  /* Status: the base color marks dots and bars, -ink is readable as text on -soft. */
+  --color-todo: #4c97f5;
+  --color-todo-soft: #dfedff;
+  --color-todo-ink: #1b4b86;
+  --color-progress: #f0b400;
+  --color-progress-soft: #ffefb0;
+  --color-progress-ink: #634800;
+  --color-done: #52b46c;
+  --color-done-soft: #dff3da;
+  --color-done-ink: #25592f;
+  --color-danger: #ef5350;
+  --color-danger-soft: #ffe5e2;
+  --color-danger-ink: #b3261e;
 
-  --shadow-overlay: 0 12px 32px -8px rgb(17 24 39 / 0.22);
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-dialog: 24px;
+
+  --shadow-panel: 0 1px 2px rgb(29 33 35 / 0.04), 0 12px 28px -18px rgb(29 33 35 / 0.22);
+  --shadow-overlay: 0 20px 48px -12px rgb(29 33 35 / 0.32);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The white surface that holds content on every page */
+@utility panel {
+  border-radius: var(--radius-panel);
+  background: white;
+  box-shadow: var(--shadow-panel);
 }
 
 @layer base {
   body {
-    @apply bg-canvas text-sm text-ink antialiased;
+    @apply bg-canvas text-[15px] leading-normal text-ink antialiased;
   }
 
   button:not(:disabled),
@@ -46,19 +61,104 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-coal);
     outline-offset: 2px;
   }
 
+  /* On coal the outline has to be light to be seen. */
+  .bg-coal :focus-visible {
+    outline-color: var(--color-sun);
+  }
+
+  /* Dialogs and popovers grow into place. */
+  dialog,
+  [popover] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    transition:
+      opacity 180ms,
+      transform 260ms var(--ease-out-quint),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  dialog[open],
+  [popover]:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    dialog[open],
+    [popover]:popover-open {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+
   dialog::backdrop {
-    background: rgb(17 24 39 / 0.45);
+    background: rgb(29 33 35 / 0.5);
+  }
+
+  select {
+    appearance: none;
+  }
+
+  /* Browsers that can style the list of a select get one that matches the app.
+     Others, and phones that prefer it, show their own. */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+
+    select {
+      align-items: center;
+    }
+
+    select::picker-icon {
+      display: none;
+    }
+
+    ::picker(select) {
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--color-line);
+      border-radius: 16px;
+      background: white;
+      box-shadow: var(--shadow-overlay);
+      color: var(--color-ink);
+      font-size: 14px;
+    }
+
+    option {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    option:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--color-canvas);
+      outline: none;
+    }
+
+    option:checked:not(:disabled) {
+      background: var(--color-sun-soft);
+    }
+
+    option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

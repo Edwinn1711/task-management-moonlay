@@ -4,13 +4,13 @@ const ROW_HEIGHT = 40;
 
 // One bar per task: [first day, length in days, color]
 const BARS: [number, number, string][] = [
-  [0, 3, "#10b981"],
-  [1, 4, "#334155"],
-  [3, 3, "#2563eb"],
-  [5, 4, "#334155"],
-  [4, 2, "#f59e0b"],
-  [7, 3, "#1f2937"],
-  [6, 2, "#334155"],
+  [0, 3, "#dff3da"],
+  [1, 4, "#3a4043"],
+  [3, 3, "#ffd84d"],
+  [5, 4, "#3a4043"],
+  [4, 2, "#cfe3ff"],
+  [7, 3, "#33393c"],
+  [6, 2, "#3a4043"],
 ];
 
 /** A team schedule reduced to its geometry: days across, tasks down, a line for today. */
@@ -26,7 +26,7 @@ export function ScheduleArt() {
           x2={day * DAY_WIDTH}
           y1={0}
           y2={height}
-          stroke="#1f2937"
+          stroke="#33393c"
         />
       ))}
       {BARS.map(([start, days, color], row) => (
@@ -36,7 +36,7 @@ export function ScheduleArt() {
           y={row * ROW_HEIGHT + 11}
           width={days * DAY_WIDTH - 6}
           height={18}
-          rx={4}
+          rx={9}
           fill={color}
         />
       ))}
@@ -45,10 +45,10 @@ export function ScheduleArt() {
         x2={5.5 * DAY_WIDTH}
         y1={0}
         y2={height}
-        stroke="#e5e7eb"
+        stroke="#ffffff"
         strokeWidth={1.5}
       />
-      <circle cx={5.5 * DAY_WIDTH} cy={0} r={4} fill="#e5e7eb" />
+      <circle cx={5.5 * DAY_WIDTH} cy={0} r={4} fill="#ffffff" />
     </svg>
   );
 }

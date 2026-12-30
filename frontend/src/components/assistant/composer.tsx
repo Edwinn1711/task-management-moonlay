@@ -30,7 +30,7 @@ export function Composer({ inputRef, value, onChange, onSend, busy }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-end gap-2 rounded-panel border border-line-strong bg-white p-1.5 transition-colors focus-within:border-primary focus-within:outline-2 focus-within:outline-primary"
+      className="flex items-end gap-2 rounded-panel border border-line-strong bg-white p-2 transition focus-within:border-ink focus-within:ring-4 focus-within:ring-sun/60"
     >
       <textarea
         ref={inputRef}
@@ -42,15 +42,15 @@ export function Composer({ inputRef, value, onChange, onSend, busy }: Props) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        className="field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none px-2.5 py-1.5 leading-6 outline-none placeholder:text-muted max-sm:text-base"
+        className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none px-3 py-2.5 leading-6 outline-none placeholder:text-muted max-sm:text-base"
       />
       <button
         type="submit"
         aria-label="Send"
         disabled={!question || busy}
-        className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primary text-white transition-colors hover:bg-primary-dark disabled:bg-slate-200 disabled:text-muted"
+        className="flex size-11 shrink-0 items-center justify-center rounded-control bg-coal text-white transition hover:bg-coal-light active:scale-95 disabled:pointer-events-none disabled:bg-canvas disabled:text-muted"
       >
-        <SendHorizontal className="size-4" aria-hidden />
+        <SendHorizontal className="size-5" aria-hidden />
       </button>
     </form>
   );

@@ -81,9 +81,9 @@ export function TaskForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-2xl rounded-panel border border-line bg-white"
+      className="max-w-2xl panel"
     >
-      <div className="space-y-5 p-5 sm:p-6">
+      <div className="space-y-5 p-5 sm:p-7">
         {formError && <FormError>{formError}</FormError>}
         <Field id="title" label="Task title" error={errors.title}>
           <Input
@@ -113,7 +113,7 @@ export function TaskForm({
               onChange={(event) => update("status", event.target.value as TaskStatus)}
               error={errors.status}
               leading={
-                <span className="flex w-6 justify-center">
+                <span className="flex w-7 justify-center">
                   <StatusDot status={values.status} />
                 </span>
               }
@@ -167,7 +167,7 @@ export function TaskForm({
           </div>
         </Field>
       </div>
-      <div className="flex justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
+      <div className="flex justify-end gap-2 border-t border-line px-5 py-4 max-sm:*:flex-1 sm:px-7">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>

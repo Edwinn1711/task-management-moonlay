@@ -10,6 +10,12 @@ const dateAndTime = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short",
   timeZone: TIME_ZONE,
 });
+const weekdayAndDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: TIME_ZONE,
+});
 // The en-CA locale formats dates as YYYY-MM-DD.
 const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 
@@ -30,4 +36,9 @@ export function formatDeadline(date: string): string {
 
 export function formatDateTime(timestamp: string): string {
   return dateAndTime.format(new Date(timestamp));
+}
+
+/** For example "Wednesday, December 30". */
+export function formatToday(): string {
+  return weekdayAndDate.format(new Date());
 }

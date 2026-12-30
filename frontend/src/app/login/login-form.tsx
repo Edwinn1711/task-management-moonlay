@@ -79,13 +79,13 @@ export function LoginForm() {
             autoComplete="current-password"
             maxLength={128}
             error={errors.password}
-            className="pr-10"
+            className="pr-12"
           />
           <button
             type="button"
             onClick={() => setShowPassword((shown) => !shown)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-control text-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-control text-muted hover:text-ink"
           >
             {showPassword ? (
               <EyeOff className="size-4" aria-hidden />
@@ -95,8 +95,8 @@ export function LoginForm() {
           </button>
         </span>
       </Field>
-      <label className="flex w-fit items-center gap-2">
-        <input type="checkbox" name="remember" className="size-4 accent-primary" />
+      <label className="flex w-fit items-center gap-2.5 font-medium">
+        <input type="checkbox" name="remember" className="size-4.5 accent-coal" />
         Remember me for 7 days
       </label>
       <Button type="submit" loading={submitting} className="w-full">

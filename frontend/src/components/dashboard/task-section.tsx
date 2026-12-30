@@ -14,13 +14,13 @@ type Props = {
 
 export function TaskSection({ title, tasks, emptyText, viewAllHref }: Props) {
   return (
-    <section className="min-w-0 rounded-panel border border-line bg-white">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
-        <h2 className="font-semibold">{title}</h2>
+    <section className="min-w-0 panel">
+      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+        <h2 className="text-base font-bold">{title}</h2>
         <Link
           href={viewAllHref}
           aria-label={`View all tasks: ${title}`}
-          className="font-medium text-primary hover:text-primary-dark"
+          className="font-semibold underline-offset-4 hover:underline"
         >
           View all
         </Link>
@@ -33,10 +33,10 @@ export function TaskSection({ title, tasks, emptyText, viewAllHref }: Props) {
             <li key={task.id}>
               <Link
                 href={`/tasks/${task.id}`}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-canvas"
+                className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-canvas"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{task.title}</span>
+                  <span className="block truncate font-semibold">{task.title}</span>
                   <span className="mt-1 flex items-center gap-2 text-[13px] text-muted">
                     <Avatar name={task.assignee.name} />
                     <span className="truncate">{task.assignee.name}</span>

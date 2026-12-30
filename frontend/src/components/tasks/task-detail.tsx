@@ -29,16 +29,16 @@ function Property({ label, children }: { label: string; children: ReactNode }) {
 
 function TaskInformation({ task, onChanged }: { task: Task; onChanged: (task: Task) => void }) {
   return (
-    <div className="grid rounded-panel border border-line bg-white lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section className="p-5 sm:p-6">
-        <h2 className="text-lg leading-7 font-semibold break-words">{task.title}</h2>
+    <div className="grid panel lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="p-5 sm:p-7">
+        <h2 className="text-xl leading-8 font-bold break-words">{task.title}</h2>
         <p
           className={`mt-3 max-w-[70ch] leading-6 break-words whitespace-pre-wrap ${task.description ? "" : "text-muted"}`}
         >
           {task.description ?? "No description. Edit the task to add one."}
         </p>
       </section>
-      <dl className="space-y-3 border-t border-line p-5 sm:p-6 lg:border-t-0 lg:border-l">
+      <dl className="space-y-3.5 border-t border-line p-5 sm:p-7 lg:border-t-0 lg:border-l">
         <Property label="Status">
           <StatusSelect task={task} onChanged={onChanged} />
         </Property>
@@ -80,7 +80,7 @@ export function TaskDetail({ id }: { id: string }) {
     // 422 means the id in the address is not even a valid id.
     const missing = error instanceof ApiError && [404, 422].includes(error.status);
     return (
-      <div className="rounded-panel border border-line bg-white">
+      <div className="panel">
         <Message
           icon={missing ? FileQuestion : CloudOff}
           title={missing ? "Task not found" : "Task didn't load"}
@@ -101,7 +101,7 @@ export function TaskDetail({ id }: { id: string }) {
     <>
       <Link
         href="/tasks"
-        className="mb-3 inline-flex items-center gap-1.5 text-muted hover:text-ink"
+        className="mb-3 inline-flex items-center gap-1.5 self-start rounded-md font-medium text-muted transition-colors hover:text-ink"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Back to Tasks
@@ -124,7 +124,7 @@ export function TaskDetail({ id }: { id: string }) {
       {!task ? (
         <div
           aria-busy="true"
-          className="space-y-3 rounded-panel border border-line bg-white p-5 sm:p-6"
+          className="space-y-3 panel p-5 sm:p-7"
         >
           <Skeleton className="h-6 w-1/3" />
           <Skeleton className="h-4 w-2/3" />

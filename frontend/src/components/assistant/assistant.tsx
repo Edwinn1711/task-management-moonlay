@@ -55,16 +55,16 @@ export function Assistant() {
       <div className="flex-1">
         {empty ? (
           <section aria-labelledby="suggestions-title">
-            <h2 id="suggestions-title" className="font-semibold">
+            <h2 id="suggestions-title" className="text-base font-bold">
               Try one of these
             </h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {SUGGESTIONS.map(({ label, start }) => (
                 <li key={label}>
                   <button
                     type="button"
                     onClick={() => (start ? startQuestion(start) : send(label))}
-                    className="h-full w-full rounded-panel border border-line bg-white px-4 py-3 text-left transition-colors hover:border-muted"
+                    className="panel h-full w-full px-5 py-4 text-left font-medium transition duration-300 ease-out-quint hover:-translate-y-0.5 active:translate-y-0"
                   >
                     {label}
                   </button>
@@ -85,7 +85,7 @@ export function Assistant() {
         )}
       </div>
 
-      <div className="sticky bottom-0 -mb-6 bg-canvas pt-4 pb-4">
+      <div className="sticky bottom-(--bottom-nav) -mb-8 bg-canvas pt-4 pb-4 max-md:pb-9">
         <Composer
           inputRef={input}
           value={draft}

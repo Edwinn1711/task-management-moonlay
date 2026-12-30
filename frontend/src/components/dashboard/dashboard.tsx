@@ -2,12 +2,12 @@
 
 import { CloudOff, ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
+import { useSummary } from "@/components/layout/summary-provider";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Message, Skeleton } from "@/components/ui/message";
 import { PageHeader } from "@/components/ui/page-header";
 import { errorMessage } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
 import { Progress } from "./progress";
 import { StatCards } from "./stat-cards";
 import { TaskSection } from "./task-section";
@@ -53,12 +53,12 @@ function Overview({ summary }: { summary: DashboardSummary }) {
 }
 
 export function Dashboard() {
-  const { data, error, reload } = useApi<DashboardSummary>("/dashboard/summary");
+  const { data, error, reload } = useSummary();
 
   function renderContent() {
     if (error) {
       return (
-        <div className="rounded-panel border border-line bg-white">
+        <div className="panel">
           <Message
             icon={CloudOff}
             title="The dashboard didn't load"
@@ -72,7 +72,7 @@ export function Dashboard() {
     if (!data) return <LoadingDashboard />;
     if (data.total === 0) {
       return (
-        <div className="rounded-panel border border-line bg-white">
+        <div className="panel">
           <Message
             icon={ListTodo}
             title="No tasks yet"

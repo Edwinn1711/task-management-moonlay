@@ -24,7 +24,7 @@ export function StatusDot({ status }: { status: TaskStatus }) {
 export function StatusBadge({ status }: { status: TaskStatus }) {
   return (
     <span
-      className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-control px-2 text-xs font-medium whitespace-nowrap ${BADGE[status]}`}
+      className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap ${BADGE[status]}`}
     >
       <StatusDot status={status} />
       {STATUS_LABELS[status]}
@@ -64,8 +64,8 @@ export function StatusSelect({ task, onChanged }: Props) {
   }
 
   return (
-    <span className={`relative inline-flex items-center rounded-control ${BADGE[status]}`}>
-      <span className="pointer-events-none absolute left-2.5">
+    <span className={`relative inline-flex items-center rounded-full ${BADGE[status]}`}>
+      <span className="pointer-events-none absolute left-3">
         <StatusDot status={status} />
       </span>
       <select
@@ -73,17 +73,17 @@ export function StatusSelect({ task, onChanged }: Props) {
         value={status}
         disabled={pending !== null}
         onChange={(event) => change(event.target.value as TaskStatus)}
-        className="h-7 w-33 appearance-none rounded-control bg-transparent pr-7 pl-6 text-[13px] font-medium"
+        className="h-8 w-34 rounded-full bg-transparent pr-7 pl-6.5 text-[13px] font-semibold"
       >
         <StatusOptions />
       </select>
       {pending ? (
         <LoaderCircle
-          className="pointer-events-none absolute right-2 size-3.5 animate-spin"
+          className="pointer-events-none absolute right-2.5 size-3.5 animate-spin"
           aria-hidden
         />
       ) : (
-        <ChevronDown className="pointer-events-none absolute right-2 size-3.5" aria-hidden />
+        <ChevronDown className="pointer-events-none absolute right-2.5 size-3.5" aria-hidden />
       )}
     </span>
   );

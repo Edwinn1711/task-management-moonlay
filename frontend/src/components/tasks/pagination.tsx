@@ -3,13 +3,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 type Props = { page: number; pageSize: number; total: number; onChange: (page: number) => void };
 
 const BUTTON =
-  "flex size-8 items-center justify-center rounded-control border border-line-strong bg-white transition-colors hover:bg-canvas disabled:pointer-events-none disabled:opacity-40";
+  "flex size-10 items-center justify-center rounded-control bg-canvas transition hover:bg-line active:scale-95 disabled:pointer-events-none disabled:opacity-40";
 
 export function Pagination({ page, pageSize, total, onChange }: Props) {
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
   const first = (page - 1) * pageSize + 1;
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-4 px-4 py-3">
+    <nav aria-label="Pages" className="flex items-center justify-between gap-4 px-5 py-3.5">
       <p className="text-muted tabular-nums">
         {first} to {Math.min(page * pageSize, total)} of {total}{" "}
         {total === 1 ? "task" : "tasks"}

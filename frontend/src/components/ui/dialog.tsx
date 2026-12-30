@@ -31,15 +31,15 @@ export function ConfirmDialog(props: Props) {
       onClose={onClose}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-dialog bg-white p-5 text-ink shadow-overlay"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-dialog bg-white p-6 text-ink shadow-overlay max-sm:mb-4"
     >
-      <h2 id={`${id}-title`} className="text-base font-semibold">
+      <h2 id={`${id}-title`} className="text-lg font-bold">
         {title}
       </h2>
       <div id={`${id}-description`} className="mt-1.5 leading-6 break-words text-muted">
         {description}
       </div>
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-6 flex justify-end gap-2 max-sm:*:flex-1">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           Cancel
         </Button>

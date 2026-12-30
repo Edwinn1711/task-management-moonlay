@@ -6,7 +6,7 @@ export function PageHeader({ title, description, children }: Props) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[22px] leading-7 font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[28px] leading-9 font-bold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-muted">{description}</p>}
       </div>
       {children}

@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
 type Toast = { id: number; kind: "success" | "error"; message: string };
@@ -38,29 +39,36 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--bottom-nav,0px)+1rem)] max-md:bottom-[calc(var(--bottom-nav,0px)+2.25rem)] z-50 flex flex-col items-end gap-2"
       >
-        {toasts.map(({ id, kind, message }) => (
-          <div
-            key={id}
-            className="pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-panel bg-navy py-3 pr-2.5 pl-3.5 text-white shadow-overlay"
-          >
-            {kind === "success" ? (
-              <CircleCheck className="mt-0.5 size-4 shrink-0 text-done" aria-hidden />
-            ) : (
-              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
-            )}
-            <p className="min-w-0 break-words">{message}</p>
-            <button
-              type="button"
-              onClick={() => dismiss(id)}
-              aria-label="Dismiss"
-              className="rounded p-0.5 text-slate-400 hover:text-white focus-visible:outline-white"
+        <AnimatePresence initial={false}>
+          {toasts.map(({ id, kind, message }) => (
+            <motion.div
+              key={id}
+              layout
+              initial={{ opacity: 0, y: 24, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: "spring", duration: 0.45, bounce: 0.25 }}
+              className="pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-control bg-coal py-3.5 pr-3 pl-4 text-white shadow-overlay"
             >
-              <X className="size-4" aria-hidden />
-            </button>
-          </div>
-        ))}
+              {kind === "success" ? (
+                <CircleCheck className="mt-0.5 size-4.5 shrink-0 text-done" aria-hidden />
+              ) : (
+                <CircleAlert className="mt-0.5 size-4.5 shrink-0 text-danger" aria-hidden />
+              )}
+              <p className="min-w-0 font-medium wrap-anywhere">{message}</p>
+              <button
+                type="button"
+                onClick={() => dismiss(id)}
+                aria-label="Dismiss"
+                className="rounded-md p-1 text-mist transition-colors hover:text-white"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext>
   );
