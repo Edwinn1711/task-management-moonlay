@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { api, errorMessage } from "@/lib/api";
-import type { ChatMessage } from "@/lib/types";
+import type { ChatMessage, Task } from "@/lib/types";
 
 // Limits of POST /api/chat
 const MAX_MESSAGES = 20;
@@ -41,11 +41,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setPending(true);
     setError(null);
     try {
-      const { reply } = await api<{ reply: string }>("/chat", {
+      const { reply, tasks } = await api<{ reply: string; tasks: Task[] }>("/chat", {
         method: "POST",
         body: { messages: recentMessages(conversation) },
       });
-      setMessages([...conversation, { role: "assistant", content: reply }]);
+      setMessages([...conversation, { role: "assistant", content: reply, tasks }]);
     } catch (error) {
       setError(errorMessage(error));
     } finally {

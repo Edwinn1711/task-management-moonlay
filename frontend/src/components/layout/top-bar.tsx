@@ -1,42 +1,14 @@
 "use client";
 
-import { LogOut, Search } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import type { FormEvent } from "react";
 import { Avatar } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/field";
 import { Logo } from "@/components/ui/logo";
 import { formatToday } from "@/lib/dates";
 import type { User } from "@/lib/types";
 import { Notifications } from "./notifications";
+import { QuickSearch } from "./quick-search";
 import { useLogout } from "./use-logout";
-
-function GlobalSearch() {
-  const router = useRouter();
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const search = String(new FormData(event.currentTarget).get("search")).trim();
-    if (search) router.push(`/tasks?${new URLSearchParams({ search })}`);
-  }
-
-  return (
-    <form role="search" onSubmit={handleSubmit} className="relative hidden w-64 md:block lg:w-80">
-      <Search
-        className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted"
-        aria-hidden
-      />
-      <Input
-        type="search"
-        name="search"
-        aria-label="Search all tasks"
-        placeholder="Search all tasks"
-        className="pl-10"
-      />
-    </form>
-  );
-}
 
 function UserMenu({ user }: { user: User }) {
   const { logout, loggingOut } = useLogout();
@@ -78,7 +50,6 @@ function UserMenu({ user }: { user: User }) {
 }
 
 export function TopBar({ user }: { user: User }) {
-  const pathname = usePathname();
   return (
     <header className="sticky top-0 z-10 bg-canvas">
       <div className="mx-auto flex h-18 max-w-[1320px] items-center gap-3 px-4 sm:px-6 lg:px-8">
@@ -87,8 +58,7 @@ export function TopBar({ user }: { user: User }) {
         </Link>
         <p className="font-medium text-muted max-md:hidden">{formatToday()}</p>
         <div className="ml-auto flex items-center gap-3">
-          {/* The task list has its own search field */}
-          {pathname !== "/tasks" && <GlobalSearch />}
+          <QuickSearch />
           <Notifications />
           <UserMenu user={user} />
         </div>

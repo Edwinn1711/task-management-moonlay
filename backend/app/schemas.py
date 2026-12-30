@@ -161,3 +161,6 @@ class ChatRequest(BaseModel):
 
 class ChatReply(BaseModel):
     reply: str
+    tasks: list[TaskOut] = Field(
+        description="The tasks named in the reply, in the order in which it names them"
+    )

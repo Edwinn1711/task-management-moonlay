@@ -27,6 +27,6 @@ def chat(
     gemini: Annotated[genai.Client | None, Depends(get_gemini)],
 ) -> ChatReply:
     try:
-        return ChatReply(reply=answer(gemini, session, body.messages))
+        return answer(gemini, session, body.messages)
     except AssistantError as error:
         raise HTTPException(error.status_code, str(error)) from error

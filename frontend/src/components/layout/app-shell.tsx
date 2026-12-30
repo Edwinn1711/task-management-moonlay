@@ -18,15 +18,17 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
       <div className="[--bottom-nav:4.75rem] md:[--bottom-nav:0px]">
         <ToastProvider>
           <SummaryProvider>
-            <Sidebar user={user} />
-            <div className="flex min-h-dvh flex-col pb-(--bottom-nav) md:pl-25 lg:pl-65">
-              <TopBar user={user} />
-              <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col px-4 pt-3 pb-8 sm:px-6 lg:px-8">
-                {/* Outside the page, so the conversation survives a visit to another page */}
-                <ChatProvider>{children}</ChatProvider>
-              </main>
-            </div>
-            <BottomNav />
+            {/* Outside the pages, so the conversation survives a visit to another page */}
+            <ChatProvider>
+              <Sidebar user={user} />
+              <div className="flex min-h-dvh flex-col pb-(--bottom-nav) md:pl-25 lg:pl-65">
+                <TopBar user={user} />
+                <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col px-4 pt-3 pb-8 sm:px-6 lg:px-8">
+                  {children}
+                </main>
+              </div>
+              <BottomNav />
+            </ChatProvider>
           </SummaryProvider>
         </ToastProvider>
       </div>

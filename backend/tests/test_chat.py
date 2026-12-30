@@ -86,7 +86,20 @@ def test_answer_without_a_function(client, use_gemini):
     use_gemini(FakeGemini(reply_with(types.Part(text=" Hello! "))))
     response = ask(client, "Hi")
     assert response.status_code == 200
-    assert response.json() == {"reply": "Hello!"}
+    assert response.json() == {"reply": "Hello!", "tasks": []}
+
+
+def test_reply_includes_the_tasks_it_names(client, use_gemini, make_task):
+    for title in ("API", "Write API docs", "Fix login", "Unrelated"):
+        make_task(title=title)
+    text = "Two tasks:\n- fix login: Todo\n- Write API docs: Todo"
+    gemini = use_gemini(
+        FakeGemini(reply_with(call("search_tasks")), reply_with(types.Part(text=text)))
+    )
+    tasks = ask(client, "question").json()["tasks"]
+    # "API" is only part of another title here, so it is not named.
+    assert [task["title"] for task in tasks] == ["Fix login", "Write API docs"]
+    assert tasks[0]["id"] not in str(gemini.requests)
 
 
 def test_conversation_is_passed_on(client, use_gemini):
@@ -178,7 +191,7 @@ def test_bad_function_calls_are_reported_to_the_model(run_tool, name, args):
         (errors.ClientError(429, {"error": {"message": "secret detail"}}), 429),
         (errors.ClientError(400, {"error": {"message": "secret detail"}}), 502),
         (errors.ServerError(503, {"error": {"message": "secret detail"}}), 502),
-        (httpx2.ConnectError("secret detail"), 502),
+        (httpx2.ReadTimeout("secret detail"), 502),
         (reply_with(), 502),
     ],
 )
@@ -187,6 +200,17 @@ def test_gemini_failures(client, use_gemini, failure, status):
     response = ask(client, "question")
     assert response.status_code == status
     assert response.json()["errors"] == []
+    assert "secret detail" not in response.text
+
+
+def test_broken_connection_is_tried_once_more(client, use_gemini):
+    broken = httpx2.ReadError("secret detail")
+    use_gemini(FakeGemini(broken, reply_with(types.Part(text="ok"))))
+    assert ask(client, "question").json()["reply"] == "ok"
+
+    use_gemini(FakeGemini(broken, broken))
+    response = ask(client, "question")
+    assert response.status_code == 502
     assert "secret detail" not in response.text
 
 

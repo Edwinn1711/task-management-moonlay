@@ -1,6 +1,7 @@
 """The only functions the AI Assistant can use. All of them just read data."""
 
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
 
@@ -18,6 +19,14 @@ from app.services.tasks import (
 )
 
 MAX_TASKS = 25
+
+
+@dataclass
+class ToolResult:
+    data: dict[str, Any]
+    """What the model reads"""
+    tasks: list[TaskOut] = field(default_factory=list)
+    """The tasks in the data, for the links in the app. The model never sees their ids."""
 
 
 class SearchTasks(BaseModel):
@@ -55,7 +64,7 @@ def _team(session: Session) -> list[str]:
     return list(session.scalars(select(User.name).order_by(User.name)))
 
 
-def search_tasks(session: Session, args: SearchTasks) -> dict[str, Any]:
+def search_tasks(session: Session, args: SearchTasks) -> ToolResult:
     assignee_id = None
     if args.assignee:
         matches = session.scalars(
@@ -64,11 +73,11 @@ def search_tasks(session: Session, args: SearchTasks) -> dict[str, Any]:
         if len(matches) != 1:
             problem = "Several team members match" if matches else "No team member matches"
             names = [user.name for user in matches] or _team(session)
-            return {"error": f"{problem} this name", "team_members": names}
+            return ToolResult({"error": f"{problem} this name", "team_members": names})
         assignee_id = matches[0].id
 
     open_only = args.status == "not_done"
-    tasks, total = find_tasks(
+    rows, total = find_tasks(
         session,
         search=args.title,
         status=TaskStatus(args.status) if args.status and not open_only else None,
@@ -78,7 +87,8 @@ def search_tasks(session: Session, args: SearchTasks) -> dict[str, Any]:
         due_to=args.deadline_to,
         page_size=MAX_TASKS,
     )
-    return {
+    tasks = [TaskOut.model_validate(row) for row in rows]
+    data = {
         "total": total,
         "tasks": [
             {
@@ -89,47 +99,50 @@ def search_tasks(session: Session, args: SearchTasks) -> dict[str, Any]:
                 "is_overdue": task.is_overdue,
                 "assignee": task.assignee.name,
             }
-            for task in map(TaskOut.model_validate, tasks)
+            for task in tasks
         ],
     }
+    return ToolResult(data, tasks)
 
 
-def count_tasks(session: Session, _: CountTasks) -> dict[str, Any]:
+def count_tasks(session: Session, _: CountTasks) -> ToolResult:
     counts = count_tasks_by_status(session)
     _, due_until_today = find_tasks(session, open_only=True, due_to=today(), page_size=1)
     _, due_today = find_tasks(
         session, open_only=True, due_from=today(), due_to=today(), page_size=1
     )
-    return {
-        "total": sum(counts.values()),
-        **counts,
-        "overdue": due_until_today - due_today,
-        "per_team_member": [
-            {"name": user.name, "not_done": todo + in_progress, "done": done}
-            for user, todo, in_progress, done in count_tasks_by_assignee(session)
-        ],
-    }
+    return ToolResult(
+        {
+            "total": sum(counts.values()),
+            **counts,
+            "overdue": due_until_today - due_today,
+            "per_team_member": [
+                {"name": user.name, "not_done": todo + in_progress, "done": done}
+                for user, todo, in_progress, done in count_tasks_by_assignee(session)
+            ],
+        }
+    )
 
 
-def list_team_members(session: Session, _: ListTeamMembers) -> dict[str, Any]:
-    return {"team_members": _team(session)}
+def list_team_members(session: Session, _: ListTeamMembers) -> ToolResult:
+    return ToolResult({"team_members": _team(session)})
 
 
 # Name: (arguments, function). The docstring of the arguments is what the model reads.
-TOOLS: dict[str, tuple[type[BaseModel], Callable[[Session, Any], dict[str, Any]]]] = {
+TOOLS: dict[str, tuple[type[BaseModel], Callable[[Session, Any], ToolResult]]] = {
     "search_tasks": (SearchTasks, search_tasks),
     "count_tasks": (CountTasks, count_tasks),
     "list_team_members": (ListTeamMembers, list_team_members),
 }
 
 
-def run_tool(session: Session, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+def run_tool(session: Session, name: str, arguments: dict[str, Any]) -> ToolResult:
     """Run a tool the model asked for. Bad requests are reported back to the model."""
     if name not in TOOLS:
-        return {"error": f"Unknown function {name}"}
+        return ToolResult({"error": f"Unknown function {name}"})
     arguments_type, function = TOOLS[name]
     try:
         return function(session, arguments_type.model_validate(arguments))
     except ValidationError as error:
         problems = [f"{e['loc'][0] if e['loc'] else name}: {e['msg']}" for e in error.errors()]
-        return {"error": "; ".join(problems)}
+        return ToolResult({"error": "; ".join(problems)})

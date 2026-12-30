@@ -55,7 +55,12 @@ export type DashboardSummary = {
   team: TeamMember[];
 };
 
-export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  /** The tasks that an answer names */
+  tasks?: Task[];
+};
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "Todo",
