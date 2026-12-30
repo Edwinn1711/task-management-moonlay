@@ -1,7 +1,7 @@
 import { formatDate, formatDeadline } from "@/lib/dates";
 import type { Task } from "@/lib/types";
 
-export function Deadline({ task }: { task: Task }) {
+export function Deadline({ task }: { task: Pick<Task, "deadline" | "is_overdue"> }) {
   return (
     <span title={formatDate(task.deadline)} className="whitespace-nowrap">
       <time dateTime={task.deadline} className={task.is_overdue ? "font-medium text-danger-ink" : undefined}>

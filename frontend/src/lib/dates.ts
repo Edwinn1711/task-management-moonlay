@@ -16,8 +16,24 @@ const weekdayAndDate = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   timeZone: TIME_ZONE,
 });
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 // The en-CA locale formats dates as YYYY-MM-DD.
 const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
+
+/** Today as YYYY-MM-DD. */
+export function todayIso(): string {
+  return isoDate.format(new Date());
+}
+
+/** The date a number of days after another, both YYYY-MM-DD. */
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** "2026-12-30" becomes "Wed". */
+export function formatWeekday(date: string): string {
+  return weekday.format(new Date(date));
+}
 
 /** "2026-12-30" becomes "Dec 30, 2026". */
 export function formatDate(date: string): string {
@@ -26,7 +42,7 @@ export function formatDate(date: string): string {
 
 /** Like formatDate, but says Yesterday, Today or Tomorrow when that applies. */
 export function formatDeadline(date: string): string {
-  const today = Date.parse(isoDate.format(new Date()));
+  const today = Date.parse(todayIso());
   const days = (Date.parse(date) - today) / 86_400_000;
   if (days === -1) return "Yesterday";
   if (days === 0) return "Today";

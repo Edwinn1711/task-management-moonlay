@@ -19,6 +19,11 @@ export type Task = {
   is_overdue: boolean;
 };
 
+/** What a task card on the board shows */
+export type BoardTask = Pick<Task, "id" | "title" | "status" | "deadline" | "is_overdue"> & {
+  assignee: { name: string };
+};
+
 export type TaskInput = {
   title: string;
   description: string;

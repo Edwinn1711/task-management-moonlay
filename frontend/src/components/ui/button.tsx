@@ -5,6 +5,8 @@ const VARIANTS = {
   primary: "bg-coal text-white hover:bg-coal-light",
   // For the main action on a coal surface, where the primary button would disappear
   accent: "bg-sun text-coal hover:bg-sun-dark",
+  // The quieter action next to it
+  "on-coal": "text-white ring-1 ring-white/30 ring-inset hover:bg-white/10 hover:ring-white",
   secondary: "bg-white text-ink ring-1 ring-line-strong ring-inset hover:bg-canvas hover:ring-ink",
   danger: "bg-danger-ink text-white hover:bg-[#8f1d17]",
   "danger-outline":

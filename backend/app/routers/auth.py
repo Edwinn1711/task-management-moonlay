@@ -2,23 +2,61 @@ from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
 from app.dependencies import CurrentUser, SessionDep
 from app.models import User
-from app.schemas import ErrorResponse, LoginRequest, TokenResponse, UserOut
+from app.schemas import (
+    ErrorResponse,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserOut,
+)
 from app.security import create_access_token, hash_password, verify_password
 
-router = APIRouter(
-    prefix="/auth", tags=["Authentication"], responses={401: {"model": ErrorResponse}}
-)
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+UNAUTHORIZED = {401: {"model": ErrorResponse}}
 
 # Checked when the email is unknown, so both failures take equally long and
 # response time does not reveal which emails exist.
 _UNKNOWN_USER_HASH = hash_password("unknown-user")
 
 
-@router.post("/login")
+def _token_response(user: User, lifetime: timedelta) -> TokenResponse:
+    return TokenResponse(
+        access_token=create_access_token(user.id, lifetime),
+        expires_in=int(lifetime.total_seconds()),
+        user=UserOut.model_validate(user),
+    )
+
+
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErrorResponse}},
+)
+def register(body: RegisterRequest, session: SessionDep) -> TokenResponse:
+    """Create an account and sign in to it."""
+    user = User(
+        name=body.name,
+        email=body.email.lower(),
+        password_hash=hash_password(body.password),
+    )
+    session.add(user)
+    try:
+        session.commit()
+    except IntegrityError:
+        # The unique constraint decides, so two sign-ups at the same moment are safe.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "An account with this email already exists"
+        ) from None
+    return _token_response(user, timedelta(minutes=settings.jwt_expire_minutes))
+
+
+@router.post("/login", responses=UNAUTHORIZED)
 def login(body: LoginRequest, session: SessionDep) -> TokenResponse:
     user = session.scalar(select(User).where(User.email == body.email.lower()))
     password_hash = user.password_hash if user else _UNKNOWN_USER_HASH
@@ -33,13 +71,9 @@ def login(body: LoginRequest, session: SessionDep) -> TokenResponse:
         if body.remember_me
         else timedelta(minutes=settings.jwt_expire_minutes)
     )
-    return TokenResponse(
-        access_token=create_access_token(user.id, lifetime),
-        expires_in=int(lifetime.total_seconds()),
-        user=UserOut.model_validate(user),
-    )
+    return _token_response(user, lifetime)
 
 
-@router.get("/me", response_model=UserOut)
+@router.get("/me", response_model=UserOut, responses=UNAUTHORIZED)
 def read_current_user(current_user: CurrentUser) -> User:
     return current_user

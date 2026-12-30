@@ -15,6 +15,60 @@ def bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+NEW_USER = {
+    "name": "  Citra Lestari ",
+    "email": "Citra@Example.com",
+    "password": "a-long-password",
+}
+
+
+def test_register_creates_an_account_and_signs_in(anonymous):
+    response = anonymous.post("/api/auth/register", json=NEW_USER)
+    assert response.status_code == 201
+    body = response.json()
+    assert body["user"]["name"] == "Citra Lestari"
+    assert body["user"]["email"] == "citra@example.com"
+    assert "password" not in response.text
+
+    me = anonymous.get("/api/auth/me", headers=bearer(body["access_token"]))
+    assert me.json() == body["user"]
+
+    login = anonymous.post(
+        "/api/auth/login",
+        json={"email": "citra@example.com", "password": NEW_USER["password"]},
+    )
+    assert login.status_code == 200
+
+
+def test_register_rejects_an_email_that_is_taken(anonymous, users):
+    response = anonymous.post(
+        "/api/auth/register", json={**NEW_USER, "email": "BUDI@example.com"}
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == "An account with this email already exists"
+
+    login = anonymous.post(
+        "/api/auth/login", json={"email": "budi@example.com", "password": PASSWORD}
+    )
+    assert login.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        ({"name": "   "}, "name"),
+        ({"name": "x" * 101}, "name"),
+        ({"email": "not-an-email"}, "email"),
+        ({"password": "7-chars"}, "password"),
+        ({"password": "x" * 129}, "password"),
+    ],
+)
+def test_register_validates_input(anonymous, change, field):
+    response = anonymous.post("/api/auth/register", json={**NEW_USER, **change})
+    assert response.status_code == 422
+    assert [error["field"] for error in response.json()["errors"]] == [field]
+
+
 def test_login_returns_working_token(anonymous, users):
     response = anonymous.post(
         "/api/auth/login", json={"email": "Budi@Example.com", "password": PASSWORD}
