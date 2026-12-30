@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c5155bf8-0623-59a1-bb12-2e01451a4a2f",
     "name": "TaskFlow API",
-    "description": "REST API of TaskFlow.\n\n**How to use**\n1. Start the backend and load the demo data (see README.md).\n2. Run **Login**. The token is stored and sent automatically.\n3. Run the other requests from top to bottom, or run the whole collection at once.\n\nThe `password` variable must equal `SEED_USER_PASSWORD` in `backend/.env`.\n\n**Errors** always have the same body: `detail` is a message, and `errors` lists the invalid fields (only for 422).\n\nThe saved examples are real server responses; only the token is replaced with `<JWT>`.",
+    "description": "REST API of TaskFlow.\n\n**How to use**\n1. Start the backend and load the demo data (see README.md).\n2. Run **Login**. The token is stored and sent automatically.\n3. Run the other requests from top to bottom, or run the whole collection at once.\n\nThe `password` variable must equal `SEED_USER_PASSWORD` in `backend/.env`.\n\n**Errors** always have the same body: `detail` is a message, and `errors` lists the invalid fields (only for 422).\n\n**Register** leaves one extra user, Citra Lestari, in the database.\n\nThe saved examples are real server responses; only the token is replaced with `<JWT>`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -289,6 +289,193 @@
               "body": "{\n  \"detail\": \"Invalid or expired token\",\n  \"errors\": []\n}"
             }
           ]
+        },
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Account is created, or exists from an earlier run\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Citra Lestari\",\n  \"email\": \"citra@example.com\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates an account and returns a token, so the new user is signed in right away.\n\nThe password needs 8 to 128 characters. An email can have only one account: sending this request again returns 409. The other requests keep using the token from **Login**."
+          },
+          "response": [
+            {
+              "name": "201 - OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Citra Lestari\",\n  \"email\": \"citra@example.com\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"<JWT>\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"user\": {\n    \"id\": \"dab79d0a-587b-43e5-ac25-b37d7fddf6ea\",\n    \"name\": \"Citra Lestari\",\n    \"email\": \"citra@example.com\"\n  }\n}"
+            },
+            {
+              "name": "409 - Email already used",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Citra Lestari\",\n  \"email\": \"citra@example.com\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"An account with this email already exists\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "422 - Invalid input",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"password\": \"short\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Invalid input\",\n  \"errors\": [\n    {\n      \"field\": \"name\",\n      \"message\": \"String should have at least 1 character\"\n    },\n    {\n      \"field\": \"email\",\n      \"message\": \"value is not a valid email address: An email address must have an @-sign.\"\n    },\n    {\n      \"field\": \"password\",\n      \"message\": \"String should have at least 8 characters\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -351,7 +538,7 @@
                 }
               ],
               "cookie": [],
-              "body": "[\n  {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  {\n    \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\"\n  },\n  {\n    \"id\": \"6e0909a4-feec-4c51-89db-d2b07b586415\",\n    \"name\": \"Devin Siahaan\",\n    \"email\": \"devin@example.com\"\n  },\n  {\n    \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\"\n  },\n  {\n    \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n    \"name\": \"Rizky Pratama\",\n    \"email\": \"rizky@example.com\"\n  },\n  {\n    \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n    \"name\": \"Siti Rahma\",\n    \"email\": \"siti@example.com\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  {\n    \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\"\n  },\n  {\n    \"id\": \"dab79d0a-587b-43e5-ac25-b37d7fddf6ea\",\n    \"name\": \"Citra Lestari\",\n    \"email\": \"citra@example.com\"\n  },\n  {\n    \"id\": \"6e0909a4-feec-4c51-89db-d2b07b586415\",\n    \"name\": \"Devin Siahaan\",\n    \"email\": \"devin@example.com\"\n  },\n  {\n    \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\"\n  },\n  {\n    \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n    \"name\": \"Rizky Pratama\",\n    \"email\": \"rizky@example.com\"\n  },\n  {\n    \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n    \"name\": \"Siti Rahma\",\n    \"email\": \"siti@example.com\"\n  }\n]"
             }
           ]
         },
@@ -495,6 +682,18 @@
                   "disabled": true
                 },
                 {
+                  "key": "due_from",
+                  "value": "2027-01-01",
+                  "description": "Earliest deadline, inclusive",
+                  "disabled": true
+                },
+                {
+                  "key": "due_to",
+                  "value": "2027-01-07",
+                  "description": "Latest deadline, inclusive",
+                  "disabled": true
+                },
+                {
                   "key": "sort",
                   "value": "deadline_asc",
                   "description": "deadline_asc (default), deadline_desc, newest or oldest",
@@ -546,6 +745,18 @@
                       "key": "assignee_id",
                       "value": "{{assignee_id}}",
                       "description": "Only tasks of this user",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_from",
+                      "value": "2027-01-01",
+                      "description": "Earliest deadline, inclusive",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_to",
+                      "value": "2027-01-07",
+                      "description": "Latest deadline, inclusive",
                       "disabled": true
                     },
                     {
@@ -611,6 +822,18 @@
                       "disabled": true
                     },
                     {
+                      "key": "due_from",
+                      "value": "2027-01-01",
+                      "description": "Earliest deadline, inclusive",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_to",
+                      "value": "2027-01-07",
+                      "description": "Latest deadline, inclusive",
+                      "disabled": true
+                    },
+                    {
                       "key": "sort",
                       "value": "deadline_asc",
                       "description": "deadline_asc (default), deadline_desc, newest or oldest",
@@ -644,6 +867,82 @@
               "body": "{\n  \"items\": [\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"total\": 1,\n  \"page\": 1,\n  \"page_size\": 10\n}"
             },
             {
+              "name": "200 - Deadlines in one week",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/tasks?due_from=2027-01-01&due_to=2027-01-07",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tasks"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "update",
+                      "description": "Part of the title, case-insensitive",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "in_progress",
+                      "description": "todo, in_progress or done",
+                      "disabled": true
+                    },
+                    {
+                      "key": "assignee_id",
+                      "value": "{{assignee_id}}",
+                      "description": "Only tasks of this user",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_from",
+                      "value": "2027-01-01",
+                      "description": "Earliest deadline, inclusive"
+                    },
+                    {
+                      "key": "due_to",
+                      "value": "2027-01-07",
+                      "description": "Latest deadline, inclusive"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "deadline_asc",
+                      "description": "deadline_asc (default), deadline_desc, newest or oldest",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Page number, from 1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "10",
+                      "description": "Tasks per page, 1 to 100",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"bb408596-5975-4a22-abae-e5536100b520\",\n      \"title\": \"Prepare sprint report\",\n      \"description\": \"Summarize completed work for the weekly meeting.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2027-01-01\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:35:07.036341+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"2a657c36-d072-4040-a659-f73c881ec001\",\n      \"title\": \"Integrasi payment\",\n      \"description\": \"Integrate payment gateway functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-02\",\n      \"assignee\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"c70ada8c-0544-4b6d-9a23-89fa01e0a4cb\",\n      \"title\": \"Responsive layout check\",\n      \"description\": \"Test every page on tablet and mobile widths.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-04\",\n      \"assignee\": {\n        \"id\": \"6e0909a4-feec-4c51-89db-d2b07b586415\",\n        \"name\": \"Devin Siahaan\",\n        \"email\": \"devin@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"e67dfa1b-7a2e-42f0-81d0-0f53e2dcc933\",\n      \"title\": \"Testing fitur chatbot\",\n      \"description\": \"Check chatbot answers against the task data.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2027-01-05\",\n      \"assignee\": {\n        \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n        \"name\": \"Siti Rahma\",\n        \"email\": \"siti@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"total\": 4,\n  \"page\": 1,\n  \"page_size\": 10\n}"
+            },
+            {
               "name": "422 - Invalid sort",
               "originalRequest": {
                 "method": "GET",
@@ -674,6 +973,18 @@
                       "key": "assignee_id",
                       "value": "{{assignee_id}}",
                       "description": "Only tasks of this user",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_from",
+                      "value": "2027-01-01",
+                      "description": "Earliest deadline, inclusive",
+                      "disabled": true
+                    },
+                    {
+                      "key": "due_to",
+                      "value": "2027-01-07",
+                      "description": "Latest deadline, inclusive",
                       "disabled": true
                     },
                     {
@@ -794,7 +1105,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"8674022b-e765-43fe-9322-56ca1f96e619\",\n  \"title\": \"Prepare release notes\",\n  \"description\": \"List the changes in this version.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"updated_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"is_overdue\": false\n}"
+              "body": "{\n  \"id\": \"ad09f5b3-b483-49c8-80ef-b823f387d58c\",\n  \"title\": \"Prepare release notes\",\n  \"description\": \"List the changes in this version.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"updated_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"is_overdue\": false\n}"
             },
             {
               "name": "422 - Invalid input",
@@ -939,7 +1250,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"8674022b-e765-43fe-9322-56ca1f96e619\",\n  \"title\": \"Prepare release notes\",\n  \"description\": \"List the changes in this version.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"updated_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"is_overdue\": false\n}"
+              "body": "{\n  \"id\": \"ad09f5b3-b483-49c8-80ef-b823f387d58c\",\n  \"title\": \"Prepare release notes\",\n  \"description\": \"List the changes in this version.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"updated_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"is_overdue\": false\n}"
             },
             {
               "name": "404 - Not found",
@@ -1057,7 +1368,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"8674022b-e765-43fe-9322-56ca1f96e619\",\n  \"title\": \"Prepare release notes v1.0\",\n  \"description\": \"List the changes and known limits.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-20\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"updated_at\": \"2026-12-30T17:44:19.394747+07:00\",\n  \"is_overdue\": false\n}"
+              "body": "{\n  \"id\": \"ad09f5b3-b483-49c8-80ef-b823f387d58c\",\n  \"title\": \"Prepare release notes v1.0\",\n  \"description\": \"List the changes and known limits.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-20\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"updated_at\": \"2026-12-30T20:46:13.956856+07:00\",\n  \"is_overdue\": false\n}"
             },
             {
               "name": "404 - Not found",
@@ -1234,7 +1545,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"8674022b-e765-43fe-9322-56ca1f96e619\",\n  \"title\": \"Prepare release notes v1.0\",\n  \"description\": \"List the changes and known limits.\",\n  \"status\": \"done\",\n  \"deadline\": \"2027-01-20\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T17:44:19.341986+07:00\",\n  \"updated_at\": \"2026-12-30T17:44:19.439007+07:00\",\n  \"is_overdue\": false\n}"
+              "body": "{\n  \"id\": \"ad09f5b3-b483-49c8-80ef-b823f387d58c\",\n  \"title\": \"Prepare release notes v1.0\",\n  \"description\": \"List the changes and known limits.\",\n  \"status\": \"done\",\n  \"deadline\": \"2027-01-20\",\n  \"assignee\": {\n    \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n    \"name\": \"Ani Wijaya\",\n    \"email\": \"ani@example.com\"\n  },\n  \"created_at\": \"2026-12-30T20:46:13.932446+07:00\",\n  \"updated_at\": \"2026-12-30T20:46:13.972751+07:00\",\n  \"is_overdue\": false\n}"
             },
             {
               "name": "422 - Invalid status",
@@ -1443,7 +1754,7 @@
                 "summary"
               ]
             },
-            "description": "Numbers and short lists for the dashboard and the notification bell.\n\n- `recent_tasks`: the 5 newest tasks.\n- `upcoming_tasks`: up to 5 unfinished tasks due today or later.\n- `attention_tasks`: up to 10 unfinished tasks that are overdue or due today; `attention_total` counts all of them."
+            "description": "Numbers and short lists for the dashboard and the notification bell.\n\n- `recent_tasks`: the 5 newest tasks.\n- `upcoming_tasks`: up to 5 unfinished tasks due today or later.\n- `attention_tasks`: up to 10 unfinished tasks that are overdue or due today; `attention_total` counts all of them.\n- `team`: the number of tasks per status of every user, most unfinished tasks first."
           },
           "response": [
             {
@@ -1473,7 +1784,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"total\": 12,\n  \"todo\": 5,\n  \"in_progress\": 4,\n  \"done\": 3,\n  \"recent_tasks\": [\n    {\n      \"id\": \"2a657c36-d072-4040-a659-f73c881ec001\",\n      \"title\": \"Integrasi payment\",\n      \"description\": \"Integrate payment gateway functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-02\",\n      \"assignee\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"4cc0559b-d3d5-41bc-b062-5bdeef658758\",\n      \"title\": \"Review login flow\",\n      \"description\": \"Check validation and error messages on sign in.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-29\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": true\n    },\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"684d8a20-5200-46f6-95ad-d9b32c2f03e6\",\n      \"title\": \"Update user onboarding guide\",\n      \"description\": \"Refresh the steps for new team members.\",\n      \"status\": \"done\",\n      \"deadline\": \"2026-12-26\",\n      \"assignee\": {\n        \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n        \"name\": \"Siti Rahma\",\n        \"email\": \"siti@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"upcoming_tasks\": [\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"da9b1e9d-2fee-4cff-b3ff-933e649264d0\",\n      \"title\": \"Fix bug notifikasi\",\n      \"description\": \"Fix notification functionality.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-31\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"bb408596-5975-4a22-abae-e5536100b520\",\n      \"title\": \"Prepare sprint report\",\n      \"description\": \"Summarize completed work for the weekly meeting.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2027-01-01\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"2a657c36-d072-4040-a659-f73c881ec001\",\n      \"title\": \"Integrasi payment\",\n      \"description\": \"Integrate payment gateway functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-02\",\n      \"assignee\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"attention_tasks\": [\n    {\n      \"id\": \"4cc0559b-d3d5-41bc-b062-5bdeef658758\",\n      \"title\": \"Review login flow\",\n      \"description\": \"Check validation and error messages on sign in.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-29\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": true\n    },\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"attention_total\": 3\n}"
+              "body": "{\n  \"total\": 12,\n  \"todo\": 5,\n  \"in_progress\": 4,\n  \"done\": 3,\n  \"recent_tasks\": [\n    {\n      \"id\": \"2a657c36-d072-4040-a659-f73c881ec001\",\n      \"title\": \"Integrasi payment\",\n      \"description\": \"Integrate payment gateway functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-02\",\n      \"assignee\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"4cc0559b-d3d5-41bc-b062-5bdeef658758\",\n      \"title\": \"Review login flow\",\n      \"description\": \"Check validation and error messages on sign in.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-29\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": true\n    },\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"684d8a20-5200-46f6-95ad-d9b32c2f03e6\",\n      \"title\": \"Update user onboarding guide\",\n      \"description\": \"Refresh the steps for new team members.\",\n      \"status\": \"done\",\n      \"deadline\": \"2026-12-26\",\n      \"assignee\": {\n        \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n        \"name\": \"Siti Rahma\",\n        \"email\": \"siti@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:36:15.538510+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"upcoming_tasks\": [\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:36:15.538510+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"da9b1e9d-2fee-4cff-b3ff-933e649264d0\",\n      \"title\": \"Fix bug notifikasi\",\n      \"description\": \"Fix notification functionality.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-31\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:37:04.834882+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"bb408596-5975-4a22-abae-e5536100b520\",\n      \"title\": \"Prepare sprint report\",\n      \"description\": \"Summarize completed work for the weekly meeting.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2027-01-01\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:35:07.036341+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"2a657c36-d072-4040-a659-f73c881ec001\",\n      \"title\": \"Integrasi payment\",\n      \"description\": \"Integrate payment gateway functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2027-01-02\",\n      \"assignee\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"attention_tasks\": [\n    {\n      \"id\": \"4cc0559b-d3d5-41bc-b062-5bdeef658758\",\n      \"title\": \"Review login flow\",\n      \"description\": \"Check validation and error messages on sign in.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-29\",\n      \"assignee\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": true\n    },\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:36:15.538510+07:00\",\n      \"is_overdue\": false\n    }\n  ],\n  \"attention_total\": 3,\n  \"team\": [\n    {\n      \"user\": {\n        \"id\": \"512ac09a-97da-4a4f-99a3-a2ecac534e2c\",\n        \"name\": \"Ani Wijaya\",\n        \"email\": \"ani@example.com\"\n      },\n      \"todo\": 1,\n      \"in_progress\": 1,\n      \"done\": 0\n    },\n    {\n      \"user\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"todo\": 2,\n      \"in_progress\": 0,\n      \"done\": 0\n    },\n    {\n      \"user\": {\n        \"id\": \"326cc1ae-7336-4d24-bfa9-cf3c9a28eb78\",\n        \"name\": \"Rizky Pratama\",\n        \"email\": \"rizky@example.com\"\n      },\n      \"todo\": 1,\n      \"in_progress\": 1,\n      \"done\": 0\n    },\n    {\n      \"user\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"todo\": 0,\n      \"in_progress\": 1,\n      \"done\": 1\n    },\n    {\n      \"user\": {\n        \"id\": \"6e0909a4-feec-4c51-89db-d2b07b586415\",\n        \"name\": \"Devin Siahaan\",\n        \"email\": \"devin@example.com\"\n      },\n      \"todo\": 0,\n      \"in_progress\": 1,\n      \"done\": 1\n    },\n    {\n      \"user\": {\n        \"id\": \"1cf5eedc-c979-43cd-b1b1-cad066bd82d8\",\n        \"name\": \"Siti Rahma\",\n        \"email\": \"siti@example.com\"\n      },\n      \"todo\": 1,\n      \"in_progress\": 0,\n      \"done\": 1\n    },\n    {\n      \"user\": {\n        \"id\": \"dab79d0a-587b-43e5-ac25-b37d7fddf6ea\",\n        \"name\": \"Citra Lestari\",\n        \"email\": \"citra@example.com\"\n      },\n      \"todo\": 0,\n      \"in_progress\": 0,\n      \"done\": 0\n    }\n  ]\n}"
             },
             {
               "name": "401 - Missing token",
@@ -1554,7 +1865,7 @@
                 }
               }
             },
-            "description": "Asks the AI Assistant a question about the tasks, in Indonesian or English.\n\nNeeds `GEMINI_API_KEY` in `backend/.env`; without it the answer is 503.\n\n`messages` is the conversation so far, oldest first, at most 20 messages. The last one must have the role `user`. The server does not store it, so send earlier messages again for follow-up questions.\n\nOther errors: 429 when the Gemini request limit is reached, 502 when Gemini does not answer."
+            "description": "Asks the AI Assistant a question about the tasks, in Indonesian or English.\n\n`reply` is plain text. `tasks` has the tasks that the reply names, so the app can link to them.\n\nNeeds `GEMINI_API_KEY` in `backend/.env`; without it the answer is 503.\n\n`messages` is the conversation so far, oldest first, at most 20 messages. The last one must have the role `user`. The server does not store it, so send earlier messages again for follow-up questions.\n\nOther errors: 429 when the Gemini request limit is reached, 502 when Gemini does not answer."
           },
           "response": [
             {
@@ -1597,7 +1908,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"reply\": \"Jumlah task yang sudah selesai adalah 3.\"\n}"
+              "body": "{\n  \"reply\": \"Jumlah task yang sudah selesai adalah 3.\",\n  \"tasks\": []\n}"
             },
             {
               "name": "200 - Tasks due today",
@@ -1639,7 +1950,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"reply\": \"Berikut adalah tugas-tugas yang memiliki deadline hari ini.\\n- Update API endpoint oleh Budi Santoso (In Progress, deadline 30 Desember 2026)\\n- Write API documentation oleh John Doe (Todo, deadline 30 Desember 2026)\"\n}"
+              "body": "{\n  \"reply\": \"Berikut adalah tugas-tugas yang tenggat waktunya hari ini:\\n- Update API endpoint, In Progress, Budi Santoso\\n- Write API documentation, Todo, John Doe\",\n  \"tasks\": [\n    {\n      \"id\": \"5439f7f1-dfa2-4fbc-94ed-1decd049b2e8\",\n      \"title\": \"Update API endpoint\",\n      \"description\": \"Improve backend API functionality.\",\n      \"status\": \"in_progress\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"aedad49b-1a4a-4062-874e-2b84f649dd50\",\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"is_overdue\": false\n    },\n    {\n      \"id\": \"723e9140-4477-41d7-87ff-256785f2cb61\",\n      \"title\": \"Write API documentation\",\n      \"description\": \"Document every endpoint with sample requests.\",\n      \"status\": \"todo\",\n      \"deadline\": \"2026-12-30\",\n      \"assignee\": {\n        \"id\": \"01ce9612-8c28-4fee-8041-c31b17903806\",\n        \"name\": \"John Doe\",\n        \"email\": \"john@example.com\"\n      },\n      \"created_at\": \"2026-12-30T16:57:52.829955+07:00\",\n      \"updated_at\": \"2026-12-30T20:36:15.538510+07:00\",\n      \"is_overdue\": false\n    }\n  ]\n}"
             },
             {
               "name": "200 - Follow-up question",
@@ -1681,7 +1992,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"reply\": \"Deadline task tersebut adalah 2 Januari 2027.\"\n}"
+              "body": "{\n  \"reply\": \"Deadlinenya adalah 2 Januari 2027.\",\n  \"tasks\": []\n}"
             },
             {
               "name": "422 - Invalid input",

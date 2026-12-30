@@ -6,19 +6,24 @@ Dibuat untuk Technical Test Fullstack Developer Intern PT Moonlay Technologies.
 
 ## Fitur
 
-- **Login** dengan JWT.
+- **Halaman depan** dengan papan task contoh yang bisa dicoba tanpa login.
+- **Login dan pendaftaran akun** dengan JWT.
 - **Task:** lihat, tambah, edit, hapus, dan ubah status (Todo, In Progress, Done). Setiap task punya judul, deskripsi, status, deadline, dan assignee.
-- **Assignee** dipilih dari dropdown yang datanya diambil dari API.
+- **Assignee** dipilih dari daftar user yang diambil dari API.
+- **Tabel dan papan:** task bisa dilihat sebagai tabel, atau sebagai papan yang kartunya digeser untuk mengubah status.
 - **Pencarian, filter, urutan, dan pagination** pada daftar task.
-- **Dashboard:** jumlah task per status, task terbaru, dan deadline terdekat.
+- **Pencarian cepat** (`Ctrl+K`): cari task, pindah halaman, atau bertanya ke AI Assistant dari halaman mana pun.
+- **Dashboard:** jumlah task per status, deadline per hari, beban kerja tim, task terbaru, dan deadline terdekat.
 - **Notifikasi** untuk task yang terlambat atau jatuh tempo hari ini.
-- **AI Assistant** (bonus): chatbot yang menjawab pertanyaan dari data task di PostgreSQL.
+- **AI Assistant** (bonus): chatbot yang menjawab pertanyaan dari data task di PostgreSQL. Task yang disebut di jawaban bisa diklik.
+- **Responsif** untuk HP, tablet, dan laptop.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 |---|---|
 | Frontend | Next.js 16 (React 19), TypeScript, Tailwind CSS 4 |
+| Animasi dan geser kartu | Motion, dnd kit |
 | Backend | Python, FastAPI, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL |
 | Autentikasi | JWT (PyJWT), password di-hash dengan Argon2 |
@@ -112,7 +117,9 @@ Jika backend tidak berjalan di port 8000, salin `frontend/.env.example` menjadi 
 
 User contoh lain memakai password yang sama: `budi@example.com`, `ani@example.com`, `devin@example.com`, `rizky@example.com`, dan `siti@example.com`.
 
-Password ini berasal dari `SEED_USER_PASSWORD` di `backend/.env` dan hanya untuk data contoh.
+Password ini berasal dari `SEED_USER_PASSWORD` di `backend/.env` dan hanya untuk data contoh. Tombol **Use the demo account** di halaman login mengisi akun pertama secara otomatis.
+
+Akun baru bisa dibuat di http://localhost:3000/register.
 
 ## AI Assistant
 
@@ -138,6 +145,7 @@ Gemini tidak pernah mengakses database secara langsung. Model hanya memilih fung
 3. Gemini memilih fungsi dan parameternya, misalnya `search_tasks` dengan status `not_done`.
 4. Backend memvalidasi parameter, menjalankan query ke PostgreSQL, lalu mengirim hasilnya ke Gemini.
 5. Gemini menyusun jawaban dari hasil itu, dalam bahasa yang dipakai user.
+6. Backend mencocokkan judul task di jawaban dengan hasil query, lalu mengirim task itu bersama jawabannya. Frontend menampilkannya sebagai link.
 
 | Fungsi | Kegunaan |
 |---|---|
@@ -165,11 +173,12 @@ Ketiganya hanya membaca data, jadi chatbot tidak bisa mengubah atau menghapus ta
 
 | Method | Endpoint | Fungsi |
 |---|---|---|
+| POST | `/api/auth/register` | Daftar akun baru dan mendapatkan JWT |
 | POST | `/api/auth/login` | Login dan mendapatkan JWT |
 | GET | `/api/auth/me` | User yang sedang login |
 | GET | `/api/users` | Daftar user |
 | GET | `/api/users/{id}` | Detail user |
-| GET | `/api/tasks` | Daftar task dengan pencarian, filter, urutan, dan pagination |
+| GET | `/api/tasks` | Daftar task dengan pencarian, filter (status, assignee, rentang deadline), urutan, dan pagination |
 | POST | `/api/tasks` | Tambah task |
 | GET | `/api/tasks/{id}` | Detail task |
 | PUT | `/api/tasks/{id}` | Edit task |
@@ -178,7 +187,7 @@ Ketiganya hanya membaca data, jadi chatbot tidak bisa mengubah atau menghapus ta
 | GET | `/api/dashboard/summary` | Ringkasan untuk dashboard dan notifikasi |
 | POST | `/api/chat` | Tanya AI Assistant |
 
-Semua endpoint selain login membutuhkan header `Authorization: Bearer <token>`.
+Semua endpoint selain login dan pendaftaran membutuhkan header `Authorization: Bearer <token>`.
 
 ### Postman
 
@@ -208,6 +217,7 @@ Test berjalan di PostgreSQL dalam schema terpisah (`taskflow_test`), jadi data c
 ## Batasan
 
 - Tidak ada pembagian hak akses: semua user yang login dapat mengubah semua task.
-- Tidak ada pendaftaran user. User berasal dari data contoh.
-- Percobaan login belum dibatasi.
+- Pendaftaran terbuka: siapa pun yang mendaftar langsung bisa mengakses semua task. Email belum diverifikasi.
+- Percobaan login dan pendaftaran belum dibatasi.
+- Papan menampilkan paling banyak 100 task sekaligus.
 - Frontend belum memiliki test otomatis.

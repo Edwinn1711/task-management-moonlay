@@ -28,7 +28,8 @@ export function ConfirmDialog(props: Props) {
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // The browser reports a close a moment later, when the dialog may be open again.
+      onClose={(event) => !event.currentTarget.open && onClose()}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-dialog bg-white p-6 text-ink shadow-overlay max-sm:mb-4"

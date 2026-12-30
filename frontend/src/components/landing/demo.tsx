@@ -203,7 +203,7 @@ export function Demo({ today }: { today: string }) {
         </div>
         <TaskBoard tasks={tasks} onMove={move} />
       </section>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Calendar tasks={tasks} today={today} />
         <Ask tasks={tasks} today={today} />
       </div>
